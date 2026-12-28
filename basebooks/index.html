@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src https://base.blockscout.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>BaseBooks · Reconcile USDC transfers on Base</title><meta name="description" content="Import a BaseScan export, filter by direction or date and save a clean CSV with exact six-decimal amounts."><link rel="canonical" href="https://cmadd21mm.github.io/basebooks/">
+ <meta property="og:type" content="website"><meta property="og:title" content="BaseBooks · Reconcile USDC transfers on Base"><meta property="og:description" content="Import a BaseScan export, filter by direction or date and save a clean CSV with exact six-decimal amounts."><meta property="og:url" content="https://cmadd21mm.github.io/basebooks/">
+ <meta property="og:image" content="https://cmadd21mm.github.io/basebooks/share.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="BaseBooks · Reconcile USDC transfers on Base"><meta name="twitter:card" content="summary_large_image"><meta name="referrer" content="no-referrer">
+    <style>
+      :root {
+  --accent: #115548;
+  --bg: #f4f5ef;
+  --ink: #192f2a;
+  --card: #ffffff;
+  --muted: color-mix(in srgb, var(--ink) 74%, var(--card));
+  --wash: color-mix(in srgb, var(--ink) 6%, var(--card));
+  --edge: color-mix(in srgb, var(--ink) 13%, transparent);
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    15px/1.5 ui-sans-serif,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 1180px;
+  padding: 32px clamp(16px, 4vw, 60px);
+  margin: auto;
+}
+header,
+footer,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+svg {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  background: var(--accent);
+  color: var(--card);
+  border-radius: 10px;
+}
+small,
+footer,
+label,
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+header small {
+  letter-spacing: 0.1em;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+h1 {
+  font:
+    normal clamp(42px, 6vw, 78px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin: 48px 0 26px;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+h3 {
+  font-size: 15px;
+}
+a {
+  color: inherit;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: start;
+}
+section {
+  min-width: 0;
+  padding: clamp(16px, 2.3vw, 29px);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--ink) 3%, transparent),
+    0 12px 38px #08142508;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+section + section:not(.grid section) {
+  margin-top: 22px;
+}
+.stack {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+textarea,
+input,
+select,
+button,
+.button {
+  font: inherit;
+  border: 0;
+  color: inherit;
+}
+textarea,
+input,
+select {
+  width: 100%;
+  border-radius: 12px;
+  background: var(--wash);
+  padding: 12px;
+  font-size: 15px;
+  min-width: 0;
+}
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--accent);
+  width: auto;
+}
+textarea {
+  resize: vertical;
+  min-height: 195px;
+  line-height: 1.65;
+}
+pre,
+code,
+.mono,
+output {
+  font:
+    13px/1.65 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 100px;
+  background: var(--accent);
+  color: var(--card);
+  padding: 11px 19px;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.2s;
+}
+button:hover,
+.button:hover {
+  transform: translateY(-2px);
+}
+button:active {
+  transform: scale(0.98);
+}
+.soft {
+  background: var(--wash);
+  color: var(--ink);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.row > label:not(.button) {
+  flex: 1 1 105px;
+}
+.left {
+  justify-content: flex-start;
+}
+.big {
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.scroll {
+  overflow: auto;
+  max-height: 430px;
+}
+table {
+  width: 100%;
+  font-size: 14px;
+  border-spacing: 0;
+  text-align: left;
+}
+th,
+td {
+  padding: 12px 10px;
+  box-shadow: inset 0 -1px var(--edge);
+  white-space: nowrap;
+}
+th {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--card);
+  position: sticky;
+  top: 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details[open] summary {
+  margin-bottom: 14px;
+}
+footer {
+  margin-top: 25px;
+}
+#notice {
+  margin-top: 18px;
+  color: var(--accent);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.drop {
+  outline: 3px dashed var(--accent);
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main {
+    padding: 22px 16px;
+  }
+  h1 {
+    margin-top: 32px;
+  }
+  header small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  section {
+    animation: rise 0.45s cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(9px);
+      opacity: 0.25;
+    }
+  }
+}
+.row > .wallet {
+  flex: 4 1 400px !important;
+}
+#totals {
+  background: var(--wash);
+  padding: 22px;
+  border-radius: 16px;
+}
+.big {
+  font-size: clamp(20px, 2.55vw, 33px);
+}
+.wallet input {
+  background: var(--wash);
+}
+td:nth-child(4) {
+  text-align: right;
+  font-weight: 600;
+}
+
+    .toolnav,.more{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-weight:600;font-size:14px}.toolnav{margin:0 0 26px;padding-bottom:16px;border-bottom:1px solid var(--edge)}.toolnav a,.more a{color:var(--ink);text-decoration:none}.toolnav a:first-child{margin-right:auto}.toolnav a:last-child{padding:9px 14px;border-radius:30px;background:var(--accent);color:var(--card)}.toolnav a:hover,.more a:hover{text-decoration:underline}.more{margin:28px 0 10px;line-height:1.7}.more p{width:100%;font-weight:400;color:var(--muted)}.more a{color:var(--accent)}</style>
+  </head>
+  <body>
+    <main><nav class="toolnav"><a href="../">← All tools</a><a href="https://github.com/cmadd21mm/basebooks/releases/latest/download/BaseBooks.html">Download</a><a href="https://github.com/cmadd21mm/basebooks">☆ Star on GitHub</a></nav>
+      <header>
+        <b
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M3 5H21V19H3ZM3 10H21M10 10V19"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            /></svg
+          >BaseBooks</b
+        ><small>Base transfer ledger</small>
+      </header>
+      <h1>Follow the USDC.</h1>
+      <section>
+        <div class="row">
+          <label class="wallet"
+            >Public wallet address<input
+              id="address"
+              class="mono"
+              placeholder="0x…"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <button id="fetch">Look up address</button
+          ><button class="soft" id="open">Import CSV</button
+          ><input id="file" hidden type="file" accept=".csv" />
+        </div>
+        <small
+          >Native USDC only · Live lookup sends the address to Base Blockscout,
+          up to 20 pages. For offline use, enter your address and drop a
+          BaseScan ERC-20 export.</small
+        >
+      </section>
+      <section>
+        <div class="row">
+          <h2 id="source">Example ledger</h2>
+          <button id="save">Export CSV</button>
+        </div>
+        <div class="row" id="totals"></div>
+        <div class="row">
+          <label>From (UTC)<input id="start" type="date" /></label
+          ><label>Through (UTC)<input type="date" id="end" /></label
+          ><label
+            >Direction<select id="kind">
+              <option>All</option>
+              <option>Received</option>
+              <option>Sent</option>
+              <option>Self</option>
+            </select></label
+          ><label
+            >Counterparty<input
+              id="search"
+              type="search"
+              placeholder="Filter by address"
+          /></label>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>UTC</th>
+                <th>Direction</th>
+                <th>Counterparty</th>
+                <th>Amount · USDC</th>
+                <th>Transaction</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <small id="info"></small>
+      </section>
+
+      <p id="notice" role="status"></p>
+      <aside class="more"><p><strong>Try it.</strong> Filter the fictional ledger to Sent. Import your own ERC-20 CSV for an offline review. Only the optional live lookup sends your address to Blockscout.</p>Related tools <a href="../antscope/">AntScope →</a><a href="../redact/">Redact →</a></aside><footer>
+        Live lookups share the entered address with Base Blockscout.
+        <a
+          href="https://github.com/cmadd21mm/basebooks"
+          target="_blank"
+          rel="noreferrer"
+          >Source on GitHub ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module">
+      var qe=Object.create;var Oe=Object.defineProperty;var Pe=Object.getOwnPropertyDescriptor;var Be=Object.getOwnPropertyNames;var Ne=Object.getPrototypeOf,We=Object.prototype.hasOwnProperty;var Ke=(i,r)=>()=>{try{return r||i((r={exports:{}}).exports,r),r.exports}catch(a){throw r=0,a}};var He=(i,r,a,b)=>{if(r&&typeof r=="object"||typeof r=="function")for(let E of Be(r))!We.call(i,E)&&E!==a&&Oe(i,E,{get:()=>r[E],enumerable:!(b=Pe(r,E))||b.enumerable});return i};var $e=(i,r,a)=>(a=i!=null?qe(Ne(i)):{},He(r||!i||!i.__esModule?Oe(a,"default",{value:i,enumerable:!0}):a,i));var Le=Ke((_e,ye)=>{/* @license
+Papa Parse
+v5.7.2
+https://github.com/mholt/PapaParse
+License: MIT
+*/((i,r)=>{typeof define=="function"&&define.amd?define([],r):typeof ye=="object"&&typeof _e<"u"?ye.exports=r():i.Papa=r()})(_e,function i(){var r=typeof self<"u"?self:typeof window<"u"?window:r!==void 0?r:{},a=!r.document&&!!r.postMessage,b=r.IS_PAPA_WORKER||!1,E={},w=0,u={};function X(t){return t.charCodeAt(0)===65279?t.slice(1):t}function v(t){this._handle=null,this._finished=!1,this._completed=!1,this._halted=!1,this._input=null,this._baseIndex=0,this._partialLine="",this._rowCount=0,this._start=0,this._nextChunk=null,this.isFirstChunk=!0,this._completeResults={data:[],errors:[],meta:{}},function(e){var n=pe(e);n.chunkSize=parseInt(n.chunkSize),e.step||e.chunk||(n.chunkSize=null),this._handle=new xe(n),(this._handle.streamer=this)._config=n}.call(this,t),this.parseChunk=function(e,n){var d=parseInt(this._config.skipFirstNLines)||0;if(this.isFirstChunk&&0<d){let y=this._config.newline;y||(s=this._config.quoteChar||'"',y=this._handle.guessLineEndings(e,s)),e=[...e.split(y).slice(d)].join(y)}this.isFirstChunk&&D(this._config.beforeFirstChunk)&&(s=this._config.beforeFirstChunk(e))!==void 0&&(e=s),this.isFirstChunk=!1,this._halted=!1;var d=this._partialLine+e,s=(this._partialLine="",this._handle.parse(d,this._baseIndex,!this._finished));if(!this._handle.paused()&&!this._handle.aborted()){if(e=s.meta.cursor,d=(this._finished||(this._partialLine=d.substring(e-this._baseIndex),this._baseIndex=e),s&&s.data&&(this._rowCount+=s.data.length),this._finished||this._config.preview&&this._rowCount>=this._config.preview),b)r.postMessage({results:s,workerId:u.WORKER_ID,finished:d});else if(D(this._config.chunk)&&!n){if(this._config.chunk(s,this._handle),this._handle.paused()||this._handle.aborted())return void(this._halted=!0);this._completeResults=s=void 0}return this._config.step||this._config.chunk||(this._completeResults.data=this._completeResults.data.concat(s.data),this._completeResults.errors=this._completeResults.errors.concat(s.errors),this._completeResults.meta=s.meta),this._completed||!d||!D(this._config.complete)||s&&s.meta.aborted||(this._config.complete(this._completeResults,this._input),this._completed=!0),d||s&&s.meta.paused||this._nextChunk(),s}this._halted=!0},this._sendError=function(e){D(this._config.error)?this._config.error(e):b&&this._config.error&&r.postMessage({workerId:u.WORKER_ID,error:e,finished:!1})}}function O(t){var e;(t=t||{}).chunkSize||(t.chunkSize=u.RemoteChunkSize),v.call(this,t),this._nextChunk=a?function(){this._readChunk(),this._chunkLoaded()}:function(){this._readChunk()},this.stream=function(n){this._input=n,this._nextChunk()},this._readChunk=function(){if(this._finished)this._chunkLoaded();else{if(e=new XMLHttpRequest,this._config.withCredentials&&(e.withCredentials=this._config.withCredentials),a||(e.onload=G(this._chunkLoaded,this),e.onerror=G(this._chunkError,this)),e.ontimeout=G(this._chunkTimeout,this),e.open(this._config.downloadRequestBody?"POST":"GET",this._input,!a),this._config.downloadTimeout&&!a&&(e.timeout=this._config.downloadTimeout),this._config.downloadRequestHeaders){var n,d=this._config.downloadRequestHeaders;for(n in d)e.setRequestHeader(n,d[n])}var s;this._config.chunkSize&&(s=this._start+this._config.chunkSize-1,e.setRequestHeader("Range","bytes="+this._start+"-"+s));try{e.send(this._config.downloadRequestBody)}catch(y){this._chunkError(y.message)}a&&e.status===0&&this._chunkError()}},this._chunkLoaded=function(){e.readyState===4&&(e.status<200||400<=e.status?this._chunkError():(this._start+=this._config.chunkSize||e.responseText.length,this._finished=!this._config.chunkSize||this._start>=(n=>(n=n.getResponseHeader("Content-Range"))!==null?parseInt(n.substring(n.lastIndexOf("/")+1)):-1)(e),this.parseChunk(e.responseText)))},this._chunkError=function(n){n=e.statusText||n,this._sendError(new Error(n))},this._chunkTimeout=function(){this._chunkError("Request timed out after "+this._config.downloadTimeout+"ms")}}function F(t){(t=t||{}).chunkSize||(t.chunkSize=u.LocalChunkSize),v.call(this,t);var e,n,d=typeof FileReader<"u";this.stream=function(s){this._input=s,n=s.slice||s.webkitSlice||s.mozSlice,d?((e=new FileReader).onload=G(this._chunkLoaded,this),e.onerror=G(this._chunkError,this)):e=new FileReaderSync,this._nextChunk()},this._nextChunk=function(){this._finished||this._config.preview&&!(this._rowCount<this._config.preview)||this._readChunk()},this._readChunk=function(){var s=this._input,y=(this._config.chunkSize&&(y=Math.min(this._start+this._config.chunkSize,this._input.size),s=n.call(s,this._start,y)),e.readAsText(s,this._config.encoding));d||this._chunkLoaded({target:{result:y}})},this._chunkLoaded=function(s){this._start+=this._config.chunkSize,this._finished=!this._config.chunkSize||this._start>=this._input.size,this.parseChunk(s.target.result)},this._chunkError=function(){this._sendError(e.error)}}function ee(t){var e;v.call(this,t=t||{}),this.stream=function(n){return e=n,this._nextChunk()},this._nextChunk=function(){var n,d;if(!this._finished)return n=this._config.chunkSize,e=n?(d=e.substring(0,n),e.substring(n)):(d=e,""),this._finished=!e,this.parseChunk(d)}}function ue(t){v.call(this,t=t||{});var e=[],n=!0,d=!1;this.pause=function(){v.prototype.pause.apply(this,arguments),this._input.pause()},this.resume=function(){v.prototype.resume.apply(this,arguments),this._input.resume()},this.stream=function(s){this._input=s,this._input.on("data",this._streamData),this._input.on("end",this._streamEnd),this._input.on("error",this._streamError)},this._checkIsFinished=function(){d&&e.length===1&&(this._finished=!0)},this._nextChunk=function(){this._checkIsFinished(),e.length?this.parseChunk(e.shift()):n=!0},this._streamData=G(function(s){try{e.push(typeof s=="string"?s:s.toString(this._config.encoding)),n&&(n=!1,this._checkIsFinished(),this.parseChunk(e.shift()))}catch(y){this._streamError(y)}},this),this._streamError=G(function(s){this._streamCleanUp(),this._sendError(s)},this),this._streamEnd=G(function(){this._streamCleanUp(),d=!0,this._streamData("")},this),this._streamCleanUp=G(function(){this._input.removeListener("data",this._streamData),this._input.removeListener("end",this._streamEnd),this._input.removeListener("error",this._streamError)},this)}function xe(t){var e,n,d,s,y=Math.pow(2,53),B=-y,$=/^\s*-?(\d+\.?|\.\d+|\d+\.\d+)([eE][-+]?\d+)?\s*$/,Q=/^((\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d+([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z))|(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d([+-][0-2]\d:[0-5]\d|Z)))$/,x=this,W=0,h=0,N=!1,c=!1,p=[],o={data:[],errors:[],meta:{}};function z(m){return t.skipEmptyLines==="greedy"?m.join("").trim()==="":m.length===1&&m[0].length===0}function R(){if(o&&d&&(H("Delimiter","UndetectableDelimiter","Unable to auto-detect delimiting character; defaulted to '"+u.DefaultDelimiter+"'"),d=!1),t.skipEmptyLines&&(o.data=o.data.filter(function(S){return!z(S)})),A()){let S=function(q){p.push(q)};var f=S;if(o)if(Array.isArray(o.data[0])){for(var m=0;A()&&m<o.data.length;m++)o.data[m].forEach(S);o.data.splice(0,1)}else o.data.forEach(S)}function g(S,q){for(var T=t.header?{}:[],_=0;_<S.length;_++){var l=_,P=S[_],P=((k,C)=>(U=>(t.dynamicTypingFunction&&t.dynamicTyping[U]===void 0&&(t.dynamicTyping[U]=t.dynamicTypingFunction(U)),(t.dynamicTyping[U]||t.dynamicTyping)===!0))(k)?C==="true"||C==="TRUE"||C!=="false"&&C!=="FALSE"&&((U=>{if($.test(U)&&(U=parseFloat(U),B<U&&U<y))return 1})(C)?parseFloat(C):Q.test(C)?new Date(C):C===""?null:C):C)(l=t.header?_>=p.length?"__parsed_extra":p[_]:l,P=t.transform?t.transform(P,l):P);l==="__parsed_extra"?(T[l]=T[l]||[],T[l].push(P)):T[l]=P}return t.header&&(_>p.length?H("FieldMismatch","TooManyFields","Too many fields: expected "+p.length+" fields but parsed "+_,h+q):_<p.length&&H("FieldMismatch","TooFewFields","Too few fields: expected "+p.length+" fields but parsed "+_,h+q)),T}var I;o&&(t.header||t.dynamicTyping||t.transform)&&(I=1,!o.data.length||Array.isArray(o.data[0])?(o.data=o.data.map(g),I=o.data.length):o.data=g(o.data,0),t.header&&o.meta&&(o.meta.fields=p),h+=I)}function A(){return t.header&&p.length===0}function H(m,g,I,f){m={type:m,code:g,message:I},f!==void 0&&(m.row=f),o.errors.push(m)}D(t.step)&&(s=t.step,t.step=function(m){o=m,A()?R():(R(),o.data.length!==0&&(W+=m.data.length,t.preview&&W>t.preview?n.abort():(o.data=o.data[0],s(o,x))))}),this.parse=function(m,g,I){var f=t.quoteChar||'"',f=(t.newline||(t.newline=this.guessLineEndings(m,f)),d=!1,t.delimiter?D(t.delimiter)&&(t.delimiter=t.delimiter(m),o.meta.delimiter=t.delimiter):((f=((S,q,T,_,l)=>{var P,k,C,U;l=l||[",","	","|",";",u.RECORD_SEP,u.UNIT_SEP];for(var ne=0;ne<l.length;ne++){for(var J,oe=l[ne],M=0,Z=0,j=0,K=(C=void 0,new fe({comments:_,delimiter:oe,newline:q,preview:10}).parse(S)),Y=0;Y<K.data.length;Y++)T&&z(K.data[Y])?j++:(J=K.data[Y].length,Z+=J,C===void 0?C=J:0<J&&(M+=Math.abs(J-C),C=J));0<K.data.length&&(Z/=K.data.length-j),1.99<Z&&(k===void 0||M<k||M===k&&U<Z)&&(k=M,P=oe,U=Z)}return{successful:!!(t.delimiter=P),bestDelimiter:P}})(m,t.newline,t.skipEmptyLines,t.comments,t.delimitersToGuess)).successful?t.delimiter=f.bestDelimiter:(d=!0,t.delimiter=u.DefaultDelimiter),o.meta.delimiter=t.delimiter),pe(t));return f.header=A(),t.preview&&t.header&&f.preview++,e=m,n=new fe(f),o=n.parse(e,g,I),R(),N?{meta:{paused:!0}}:o||{meta:{paused:!1}}},this.paused=function(){return N},this.pause=function(){N=!0,n.abort(),e=D(t.chunk)?"":e.substring(n.getCharIndex())},this.resume=function(){x.streamer._halted?(N=!1,x.streamer.parseChunk(e,!0)):setTimeout(x.resume,3)},this.aborted=function(){return c},this.abort=function(){c=!0,n.abort(),o.meta.aborted=!0,D(t.complete)&&t.complete(o),e=""},this.guessLineEndings=function(S,f){S=S.substring(0,1048576);var f=new RegExp(ae(f)+"([^]*?)"+ae(f),"gm"),I=(S=S.replace(f,"")).split("\r"),f=S.split(`
+`),S=1<f.length&&f[0].length<I[0].length;if(I.length===1||S)return`
+`;for(var q=0,T=0;T<I.length;T++)I[T][0]===`
+`&&q++;return q>=I.length/2?`\r
+`:"\r"}}function ae(t){return t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}function fe(t){var e=(t=t||{}).delimiter,n=t.newline,d=t.comments,s=t.step,y=t.preview,B=t.fastMode,$=null,Q=!1,x=t.quoteChar==null?'"':t.quoteChar,W=x;if(t.escapeChar!==void 0&&(W=t.escapeChar),(typeof e!="string"||e===""||-1<u.BAD_DELIMITERS.indexOf(e))&&(e=","),d===e)throw new Error("Comment character same as delimiter");d===!0?d="#":(typeof d!="string"||-1<u.BAD_DELIMITERS.indexOf(d))&&(d=!1),n!==`
+`&&n!=="\r"&&n!==`\r
+`&&(n=`
+`);var h=0,N=!1;this.parse=function(c,p,o){if(typeof c!="string")throw new Error("Input must be a string");var z=c.length,R=e.length,A=n.length,H=d.length,m=D(s),g=[],I=[],f=[],S=h=0;if(!c)return M();if(B||B!==!1&&c.indexOf(x)===-1){for(var q=c.split(n),T=0;T<q.length;T++){if(f=q[T],h+=f.length,T!==q.length-1)h+=n.length;else if(o)return M();if(!d||f.substring(0,H)!==d){if(m){if(g=[],U(f.split(e)),Z(),N)return M()}else U(f.split(e));if(y&&y<=T)return g=g.slice(0,y),M(!0)}}return M()}for(var _=c.indexOf(e,h),l=c.indexOf(n,h),P=new RegExp(ae(W)+ae(x),"g"),k=c.indexOf(x,h);;)if(c[h]===x)for(k=h,h++;;){if((k=c.indexOf(x,k+1))===-1)return o||I.push({type:"Quotes",code:"MissingQuotes",message:"Quoted field unterminated",row:g.length,index:h}),J();if(k===z-1)return J(c.substring(h,k).replace(P,x));if(x===W&&c[k+1]===W)k++;else if(x===W||k===0||c[k-1]!==W){_!==-1&&_<k+1&&(_=c.indexOf(e,k+1));var C=ne((l=l!==-1&&l<k+1?c.indexOf(n,k+1):l)===-1?_:Math.min(_,l));if(c.substr(k+1+C,R)===e){f.push(c.substring(h,k).replace(P,x)),c[h=k+1+C+R]!==x&&(k=c.indexOf(x,h)),_!==-1&&_<h&&(_=c.indexOf(e,h)),l!==-1&&l<h&&(l=c.indexOf(n,h));break}if(C=ne(l),c.substring(k+1+C,k+1+C+A)===n){if(f.push(c.substring(h,k).replace(P,x)),oe(k+1+C+A),_!==-1&&_<h&&(_=c.indexOf(e,h)),k=c.indexOf(x,h),m&&(Z(),N))return M();if(y&&g.length>=y)return M(!0);break}I.push({type:"Quotes",code:"InvalidQuotes",message:"Trailing quote on quoted field is malformed",row:g.length,index:h}),k++}}else if(d&&f.length===0&&c.substring(h,h+H)===d){if(l===-1)return M();h=l+A,l=c.indexOf(n,h),_!==-1&&_<h&&(_=c.indexOf(e,h))}else if(_!==-1&&(_<l||l===-1))f.push(c.substring(h,_)),h=_+R,_=c.indexOf(e,h);else{if(l===-1)break;if(f.push(c.substring(h,l)),oe(l+A),m&&(Z(),N))return M();if(y&&g.length>=y)return M(!0)}return J();function U(j){g.push(j),S=h}function ne(j){var K=0;return K=j!==-1&&(j=c.substring(k+1,j))&&j.trimStart()===""?j.length:K}function J(j){return o||(j===void 0&&(j=c.substring(h)),f.push(j),h=z,U(f),m&&Z()),M()}function oe(j){h=j,U(f),f=[],l=c.indexOf(n,h)}function M(j){if(t.header&&!p&&g.length&&!Q){var K=g[0],Y=Object.create(null),ge=new Set(K);let Ce=!1;for(let re=0;re<K.length;re++){let V=X(K[re]);if(Y[V=D(t.transformHeader)?t.transformHeader(V,re):V]){let de,me=Y[V];for(;de=V+"_"+me,me++,ge.has(de););ge.add(de),K[re]=de,Y[V]=me,Ce=!0,($=$===null?{}:$)[de]=V}else Y[V]=1,K[re]=V;ge.add(V)}Ce&&console.warn("Duplicate headers found and renamed."),Q=!0}return{data:g,errors:I,meta:{delimiter:e,linebreak:n,aborted:N,truncated:!!j,cursor:S+(p||0),renamedHeaders:$}}}function Z(){s(M()),g=[],I=[]}},this.abort=function(){N=!0},this.getCharIndex=function(){return h}}function Me(t){var e=t.data,n=E[e.workerId],d=!1;if(e.error)n.userError(e.error,e.file);else if(e.results&&e.results.data){var s={abort:function(){d=!0,Re(e.workerId,{data:[],errors:[],meta:{aborted:!0}})},pause:Se,resume:Se};if(D(n.userStep)){for(var y=0;y<e.results.data.length&&(n.userStep({data:e.results.data[y],errors:e.results.errors,meta:e.results.meta},s),!d);y++);delete e.results}else D(n.userChunk)&&(n.userChunk(e.results,s,e.file),delete e.results)}e.finished&&!d&&Re(e.workerId,e.results)}function Re(t,e){var n=E[t];D(n.userComplete)&&n.userComplete(e),n.terminate(),delete E[t]}function Se(){throw new Error("Not implemented.")}function pe(t){if(typeof t!="object"||t===null)return t;var e,n=Array.isArray(t)?[]:{};for(e in t)n[e]=pe(t[e]);return n}function G(t,e){return function(){t.apply(e,arguments)}}function D(t){return typeof t=="function"}return u.parse=function(t,e){var n=(e=e||{}).dynamicTyping||!1;if(D(n)&&(e.dynamicTypingFunction=n,n={}),e.dynamicTyping=n,e.transform=!!D(e.transform)&&e.transform,e.downloadTimeout!==void 0){var n=parseInt(e.downloadTimeout);if(isNaN(n))throw new Error("Config downloadTimeout value ("+e.downloadTimeout+") not parsable by parseInt(val).");e.downloadTimeout=n}if(!e.worker||!u.WORKERS_SUPPORTED)return n=null,u.NODE_STREAM_INPUT,typeof t=="string"?(t=X(t),n=new(e.download?O:ee)(e)):t.readable===!0&&D(t.read)&&D(t.on)?n=new ue(e):(r.File&&t instanceof File||t instanceof Object)&&(n=new F(e)),n.stream(t);(n=(()=>{var d;return!!u.WORKERS_SUPPORTED&&(d=(()=>{var s=r.URL||r.webkitURL||null,y=i.toString();return u.BLOB_URL||(u.BLOB_URL=s.createObjectURL(new Blob(["var global = (function() { if (typeof self !== 'undefined') { return self; } if (typeof window !== 'undefined') { return window; } if (typeof global !== 'undefined') { return global; } return {}; })(); global.IS_PAPA_WORKER=true; ","(",y,")();"],{type:"text/javascript"})))})(),(d=new r.Worker(d)).onmessage=Me,d.id=w++,E[d.id]=d)})()).userStep=e.step,n.userChunk=e.chunk,n.userComplete=e.complete,n.userError=e.error,e.step=D(e.step),e.chunk=D(e.chunk),e.complete=D(e.complete),e.error=D(e.error),delete e.worker,n.postMessage({input:t,config:e,workerId:n.id})},u.unparse=function(t,e){var n=!1,d=!0,s=",",y=`\r
+`,B='"',$=B+B,Q=!1,x=null,W=!1,h=((()=>{if(typeof e=="object"){if(typeof e.delimiter!="string"||u.BAD_DELIMITERS.filter(function(p){return e.delimiter.indexOf(p)!==-1}).length||(s=e.delimiter),typeof e.quotes!="boolean"&&typeof e.quotes!="function"&&!Array.isArray(e.quotes)||(n=e.quotes),typeof e.skipEmptyLines!="boolean"&&typeof e.skipEmptyLines!="string"||(Q=e.skipEmptyLines),typeof e.newline=="string"&&(y=e.newline),typeof e.quoteChar=="string"&&(B=e.quoteChar,$=B+B),typeof e.header=="boolean"&&(d=e.header),Array.isArray(e.columns)){if(e.columns.length===0)throw new Error("Option columns is empty");x=e.columns}e.escapeChar!==void 0&&($=e.escapeChar+B),e.escapeFormulae instanceof RegExp?W=e.escapeFormulae:typeof e.escapeFormulae=="boolean"&&e.escapeFormulae&&(W=/^[=+\-@\t\r].*$/)}})(),new RegExp(ae(B),"g"));if(typeof t=="string"&&(t=JSON.parse(t)),Array.isArray(t)){if(!t.length)return N(x,t,Q);if(Array.isArray(t[0]))return N(null,t,Q);if(typeof t[0]=="object")return N(x||Object.keys(t[0]),t,Q)}else if(typeof t=="object")return typeof t.data=="string"&&(t.data=JSON.parse(t.data)),Array.isArray(t.data)&&(t.fields||(t.fields=t.meta&&t.meta.fields||x),t.fields||(t.fields=Array.isArray(t.data[0])?t.fields:typeof t.data[0]=="object"?Object.keys(t.data[0]):[]),Array.isArray(t.data[0])||typeof t.data[0]=="object"||(t.data=[t.data])),N(t.fields||[],t.data||[],Q);throw new Error("Unable to serialize unrecognized input");function N(p,o,z){var R="",A=(typeof p=="string"&&(p=JSON.parse(p)),typeof o=="string"&&(o=JSON.parse(o)),Array.isArray(p)&&0<p.length),H=!Array.isArray(o[0]);if(A&&d){for(var m=0;m<p.length;m++)0<m&&(R+=s),R+=c(p[m],m);0<o.length&&(R+=y)}for(var g=0;g<o.length;g++){var I=(A?p:o[g]).length,f=!1,S=A?Object.keys(o[g]).length===0:o[g].length===0;if(z&&!A&&(f=z==="greedy"?o[g].join("").trim()==="":o[g].length===1&&(o[g][0]==null||o[g][0].length===0)),z==="greedy"&&A){for(var q=[],T=0;T<I;T++){var _=H?p[T]:T;q.push(o[g][_])}f=q.join("").trim()===""}if(!f){for(var l=0;l<I;l++){0<l&&!S&&(R+=s);var P=A&&H?p[l]:l;R+=c(o[g][P],l)}g<o.length-1&&(!z||0<I&&!S)&&(R+=y)}}return R}function c(p,o){var z,R,A;return p==null?"":p.constructor===Date?isNaN(p.getTime())?"":p.toISOString():(A=!1,z=p.toString(),W&&typeof p!="number"&&typeof p!="bigint"&&typeof p!="boolean"&&W.test(z)&&(p=z="'"+z,A=!0),R=z.replace(h,$),(A=A||n===!0||typeof n=="function"&&n(p,o)||Array.isArray(n)&&n[o]||((H,m)=>{for(var g=0;g<m.length;g++)if(-1<H.indexOf(m[g]))return!0;return!1})(R,u.BAD_DELIMITERS)||-1<R.indexOf(s)||-1<z.indexOf(B)||R.charAt(0)===" "||R.charAt(R.length-1)===" ")?B+R+B:R)}},u.RECORD_SEP="",u.UNIT_SEP="",u.BYTE_ORDER_MARK="\uFEFF",u.BAD_DELIMITERS=["\r",`
+`,'"',u.BYTE_ORDER_MARK],u.WORKERS_SUPPORTED=!a&&!!r.Worker,u.NODE_STREAM_INPUT=1,u.LocalChunkSize=10485760,u.RemoteChunkSize=5242880,u.DefaultDelimiter=",",u.Parser=fe,u.ParserHandle=xe,u.NetworkStreamer=O,u.FileStreamer=F,u.StringStreamer=ee,u.ReadableStreamStreamer=ue,b&&(r.onmessage=function(t){t=t.data,u.WORKER_ID===void 0&&t&&(u.WORKER_ID=t.workerId),typeof t.input=="string"?r.postMessage({workerId:u.WORKER_ID,results:u.parse(t.input,t.config),finished:!0}):(r.File&&t.input instanceof File||t.input instanceof Object)&&(t=u.parse(t.input,t.config))&&r.postMessage({workerId:u.WORKER_ID,results:t,finished:!0})}),(O.prototype=Object.create(v.prototype)).constructor=O,(F.prototype=Object.create(v.prototype)).constructor=F,(ee.prototype=Object.create(ee.prototype)).constructor=ee,(ue.prototype=Object.create(v.prototype)).constructor=ue,u})});var L=i=>document.getElementById(i),te=i=>L("notice").textContent=i;function Ie(i,r){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([i],{type:"text/plain;charset=utf-8"})),a.download=r,a.click(),setTimeout(()=>URL.revokeObjectURL(a.href),3e4)}function Te(i){async function r(a){if(a){te("");try{if(a.size>25*1024**2)throw Error("Choose a file under 25 MB.");await i(a)}catch(b){te(b.message)}}}L("file").onchange=a=>{r(a.target.files[0]),a.target.value=""},document.ondragover=a=>{a.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=a=>{a.preventDefault(),document.body.classList.remove("drop"),r(a.dataTransfer.files[0])}}var De=$e(Le(),1),ke="0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";function ie(i){if(!/^0x[\da-f]{40}$/i.test(i))throw Error("Enter a public 0x address with 40 hex digits.");return i.toLowerCase()}function Qe(i){let r=String(i).trim();if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,6}0*)?$/.test(r))throw Error("Invalid USDC quantity. Check decimal precision.");let[a,b=""]=r.replaceAll(",","").split(".");return BigInt(a)*1000000n+BigInt(b.padEnd(6,"0").slice(0,6))}function he(i){let r=(i<0n?-i:i).toString().padStart(7,"0");return(i<0n?"-":"")+r.slice(0,-6)+"."+r.slice(-6)}function ce(i,r,a,b,E,w){if(r=ie(r),a=ie(a),!/^0x[\da-f]{64}$/i.test(b)||!Number.isFinite(+E)||w<0n)throw Error("Invalid transfer data. Check the transaction, timestamp and amount.");if(r!==i&&a!==i)throw Error("The export includes a different wallet.");let u=r===a?"Self":r===i?"Sent":"Received";return{date:E.toISOString(),kind:u,other:r===i?a:r,value:w,hash:b}}function Ae(i,r){let{data:a,errors:b,meta:E}=De.default.parse(i,{header:!0,skipEmptyLines:"greedy",delimiter:",",transformHeader:w=>w.trim().toLowerCase().replace(/[^a-z]/g,"")});if(b.length||!E.fields?.some(w=>["contractaddress","tokencontractaddress"].includes(w)))throw Error("Choose a BaseScan token transfer CSV with a contract address column.");return a.filter(w=>(w.contractaddress||w.tokencontractaddress)?.toLowerCase()===ke).map(w=>ce(r,w.from,w.to,w.transactionhash||w.txhash||w.hash,w.unixtimestamp?new Date(Number(w.unixtimestamp)*1e3):new Date(w.datetimeutc?.replace(" ","T")+"Z"),Qe(w.tokenvalue??w.quantity??w.value)))}function Fe(i){return["utc,direction,counterparty,amount_usdc,transaction_hash",...i.map(r=>[r.date,r.kind,r.other,he(r.value),r.hash].join(","))].join(`\r
+`)}async function Ue(i,r=fetch){let a={},b=[],E=new Set;for(let w=0;w<20;w++){let u=new URL("https://base.blockscout.com/api/v2/addresses/"+ie(i)+"/token-transfers");u.search=new URLSearchParams({...a,token:ke,type:"ERC-20"});let X=await r(u,{credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15e3)});if(!X.ok)throw Error("Lookup failed");let v=await X.json();for(let O of v.items){if((O.token?.address_hash??O.token?.address)?.toLowerCase()!==ke)throw Error("Unexpected token");if(!Number.isInteger(O.log_index)||!/^\d+$/.test(O.total?.value))throw Error("Incomplete transfer");let F=O.transaction_hash+"-"+O.log_index;E.has(F)||b.push(ce(i,O.from.hash,O.to.hash,O.transaction_hash,new Date(O.timestamp),BigInt(O.total.value))),E.add(F)}if(a=v.next_page_params,!a)return b}throw Error("Page limit reached")}var ve=[],se=0,be=i=>i.slice(0,8)+"\u2026"+i.slice(-6);function ze(){let i=L("start").value,r=L("end").value,a=L("kind").value,b=L("search").value.toLowerCase(),E=ve.filter(v=>(!i||v.date.slice(0,10)>=i)&&(!r||v.date.slice(0,10)<=r)&&(a==="All"||v.kind===a)&&v.other.includes(b));L("rows").replaceChildren(),L("totals").replaceChildren();let w=v=>E.reduce((O,F)=>F.kind===v?O+F.value:O,0n),u=w("Received"),X=w("Sent");for(let[v,O]of[["Received",u],["Sent",X],["Net USDC",u-X]]){let F=document.createElement("div");F.innerHTML="<small>"+v+"</small><div class='big'>"+he(O)+"</div>",L("totals").append(F)}for(let v of E.slice(0,500)){let O=L("rows").insertRow();for(let F of[v.date.slice(0,19).replace("T"," "),v.kind,v.other,he(v.value),v.hash]){let ee=O.insertCell();ee.textContent=F.startsWith("0x")?be(F):F,ee.title=F}}L("info").textContent=E.length+" matching transfers \xB7 "+ve.length+" loaded. First 500 displayed. CSV includes all matches. Amounts are unsigned. Self transfers are excluded from net.",L("save").disabled=!E.length,L("save").onclick=()=>Ie(Fe(E),"base-usdc.csv")}function le(i,r){ve=i.sort((a,b)=>b.date.localeCompare(a.date)),L("source").textContent=r,ze()}function Ee(){se++,te(""),le([],"Waiting for data")}L("address").oninput=Ee;L("open").onclick=()=>L("file").click();Te(async i=>{Ee();let r=se,a=ie(L("address").value.trim()),b=await i.text();r===se&&le(Ae(b,a),"Imported \xB7 "+be(a))});L("fetch").onclick=async()=>{Ee();let i=se;try{let r=ie(L("address").value.trim());te("Fetching transfers\u2026");let a=await Ue(r);i===se&&(te(""),le(a,"Blockscout \xB7 "+be(r)))}catch(r){i===se&&te(r.message.startsWith("Enter")?r.message:"Lookup unavailable or incomplete. Import a BaseScan ERC-20 CSV instead.")}};for(let i of["start","end","kind","search"])L(i).oninput=ze;var we="0x"+"a".repeat(40),je="0x"+"b".repeat(40);le([120000000n,25000000n,9460247n].map((i,r)=>ce(we,r===1?we:je,r===1?je:we,"0x"+String(r+1).repeat(64),new Date(Date.UTC(2026,2,r+1)),i)),"Example ledger \xB7 Fictional data");
+
+    </script>
+  </body>
+</html>
+
+<!-- papaparse
+The MIT License (MIT)
+
+Copyright (c) 2015 Matthew Holt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+esbuild
+MIT License
+
+Copyright (c) 2020 Evan Wallace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+
+ -->

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ModelRace · Run one prompt across several models</title>
+    <meta
+      name="description"
+      content="Compare answers, response times and estimated costs from OpenAI-compatible endpoints in a local HTML report."
+    />
+    <link rel="canonical" href="https://cmadd21mm.github.io/modelrace/" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="ModelRace · Run one prompt across several models"
+    />
+    <meta
+      property="og:description"
+      content="Compare answers, response times and estimated costs from OpenAI-compatible endpoints in a local HTML report."
+    />
+    <meta property="og:url" content="https://cmadd21mm.github.io/modelrace/" />
+    <meta
+      property="og:image"
+      content="https://cmadd21mm.github.io/modelrace/share.png"
+    />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content="ModelRace · Run one prompt across several models"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../site.css" />
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a class="brand" href="../"><img src="../mark.svg" alt="" />cmadd21mm</a
+        ><a href="https://github.com/cmadd21mm/modelrace">☆ Star on GitHub</a>
+      </nav>
+      <div class="detail">
+        <div>
+          <span class="cap" style="--c: #ffce68"
+            ><svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
+              <path
+                d="M8 31V6 M8 7Q14 2 20 7T31 7V21Q25 26 20 21T8 21"
+                stroke="currentColor"
+                stroke-width="3.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+          ></span>
+          <h1>ModelRace</h1>
+          <h2>Run one prompt across several models.</h2>
+          <p>
+            Compare answers, response times and estimated costs from
+            OpenAI-compatible endpoints in a local HTML report.
+          </p>
+          <a class="button" href="./sample.html">Open sample report →</a>
+          <p>
+            Start with the offline race. When you switch to live endpoints, each
+            receives the full prompt and can charge for its response.
+          </p>
+          <h2>Node.js 24+</h2>
+          <pre>
+git clone https://github.com/cmadd21mm/modelrace.git
+cd modelrace
+npm run demo</pre>
+        </div>
+        <picture
+          ><source
+            media="(prefers-reduced-motion: reduce)"
+            srcset="preview.png" />
+          <img src="demo.gif" alt="ModelRace walkthrough with sample data"
+        /></picture>
+      </div>
+      <h2>Related tools</h2>
+      <br />
+      <div class="grid">
+        <article
+          data-platform="Browser"
+          data-search="token-counting prompt-caching llm-pricing ai-calculator developer-tools"
+        >
+          <div class="row">
+            <span class="cap" style="--c: #94bfff"
+              ><svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
+                <path
+                  d="M7 28V19 M18 28V7 M29 28V13"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></span>
+            <h2><a href="../promptcost/">PromptCost</a></h2>
+            <span class="platform">Browser</span>
+          </div>
+          <h3>Estimate the cost of an AI workload.</h3>
+          <p>
+            Count prompt tokens and compare model prices with editable rates,
+            output lengths and cache hit percentages.
+          </p>
+          <div class="links">
+            <a href="../promptcost/">Open tool →</a
+            ><a
+              href="https://github.com/cmadd21mm/promptcost"
+              aria-label="Star PromptCost on GitHub"
+              >☆ GitHub</a
+            >
+          </div>
+        </article>
+        <article
+          data-platform="Mac"
+          data-search="openai-api cost-tracking usage-monitor swiftui macos-menubar"
+        >
+          <div class="row">
+            <span class="cap" style="--c: #adafff"
+              ><svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
+                <path
+                  d="M5 25A14 14 0 1 1 31 25 M18 22L25 13 M15 27H21"
+                  stroke="currentColor"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></span>
+            <h2><a href="../menumeter/">MenuMeter</a></h2>
+            <span class="platform">Mac</span>
+          </div>
+          <h3>Watch your OpenAI spending.</h3>
+          <p>
+            See organization costs, request counts and remaining monthly budget
+            in the Mac menu bar.
+          </p>
+          <div class="links">
+            <a href="../menumeter/">View project →</a
+            ><a
+              href="https://github.com/cmadd21mm/menumeter"
+              aria-label="Star MenuMeter on GitHub"
+              >☆ GitHub</a
+            >
+          </div>
+        </article>
+      </div>
+      <footer>
+        <a href="../">← All tools</a
+        ><a href="https://github.com/cmadd21mm">GitHub profile ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

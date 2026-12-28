@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cmadd21mm.github.io/sitemap.xml
