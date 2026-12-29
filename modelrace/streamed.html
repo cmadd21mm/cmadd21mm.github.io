@@ -1,0 +1,322 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><title>ModelRace · Local benchmark</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f6f3;
+  color: #131415;
+  font: 16px/1.45 system-ui;
+}
+main {
+  max-width: 1520px;
+  margin: auto;
+  padding: 3vw 5vw;
+}
+header,
+.summary,
+.result > div:first-child,
+h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header,
+.summary {
+  justify-content: space-between;
+}
+h1,
+h2,
+p,
+pre {
+  margin: 0;
+}
+h1 {
+  font: italic 900 clamp(32px, 4.8vw, 70px)/1.1 system-ui;
+  letter-spacing: -0.05em;
+}
+h1 i {
+  width: 0.87em;
+  height: 0.66em;
+  background: repeating-linear-gradient(
+    90deg,
+    #f4431d 0 0.22em,
+    transparent 0.22em 0.31em
+  );
+  transform: skew(-24deg);
+  margin-left: 0.16em;
+}
+header span,
+.head,
+mark {
+  font:
+    bold 12px/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+header:after {
+  content: "";
+  width: 100%;
+  height: 13px;
+  background: repeating-conic-gradient(#1b1d20 0% 25%, transparent 0% 50%) 0
+    0/13px 13px;
+}
+.summary {
+  margin: 30px 0;
+}
+.summary b {
+  font-size: clamp(20px, 2.3vw, 34px);
+  letter-spacing: -0.05em;
+}
+.summary p {
+  font-style: italic;
+}
+.head,
+article {
+  display: grid;
+  grid-template-columns: 6% 17% 28% minmax(0, 1fr);
+  gap: 2.5%;
+  padding: 24px 20px;
+  align-items: start;
+}
+.head {
+  padding-block: 11px;
+  background: #171819;
+  color: white;
+}
+article {
+  border-bottom: 1px solid #bdbfbd;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.position {
+  font: italic 850 34px/1 system-ui;
+  letter-spacing: -0.05em;
+  color: #ce3411;
+}
+h2 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+small,
+footer {
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  color: #535654;
+}
+small {
+  display: block;
+  margin-top: 7px;
+}
+strong {
+  font: italic 800 25px/1.3 system-ui;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+mark {
+  background: #d3fa69;
+  color: #172011;
+  padding: 2px 7px;
+}
+.track {
+  height: 11px;
+  margin: 12px 0;
+  background: #e6e6e3;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #fb4c21;
+}
+pre {
+  font: 16px/1.55 system-ui;
+  white-space: pre-wrap;
+}
+.failed {
+  background: repeating-linear-gradient(
+    120deg,
+    #18191705 0 1px,
+    transparent 1px 6px
+  );
+}
+.failed strong {
+  color: #ac3015;
+}
+.failure {
+  font-size: 14px;
+}
+footer {
+  margin: 25px 0;
+}
+@media (max-width: 810px) {
+  main {
+    padding: 22px 4vw;
+  }
+  .head {
+    display: none;
+  }
+  article {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 14px;
+    border-top: 3px solid;
+  }
+  .position {
+    font-size: 27px;
+  }
+  .result,
+  .answer {
+    grid-column: 2;
+  }
+  .summary {
+    margin: 22px 0;
+  }
+}
+@media print {
+  article {
+    break-inside: avoid;
+  }
+  .head {
+    color: black;
+  }
+  .track {
+    print-color-adjust: exact;
+  }
+}
+
+.trials h2 {
+  margin: 32px 0 12px;
+}
+.overflow {
+  overflow: auto;
+  margin-top: 14px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  background: white;
+}
+td,
+th {
+  padding: 10px 14px;
+  border-bottom: 1px solid #dededb;
+  vertical-align: top;
+}
+th {
+  background: #171819;
+  color: white;
+}
+td:last-child {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.overview {
+  margin-top: 23px;
+}
+.overview td:last-child {
+  min-width: 70px;
+}
+.overview td {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.trials tr:hover {
+  background: #f9ffe9;
+}
+th {
+  white-space: nowrap;
+}
+</style><main><header><h1><i></i>ModelRace</h1><span>Local benchmark · 2026-12-29T05:59:50.659Z</span></header><div class="summary"><b>30 prompts × 2 trials</b><p>Serial runs · alternating order · one warm-up each</p></div><article><span class="position">01</span><div class="entry"><h2>135M</h2><small>SmolLM2-135M-Instruct-8bit</small></div><div class="result"><strong>85 ms</strong><small>Median · p95 161 ms<br>First text 23 ms<br>192.8 tok/s end to end<br>287.6 tok/s reported generation</small></div><div class="answer"><strong>0 / 60 exact</strong><small>0 failed requests · warm-up 213 ms</small></div></article><article><span class="position">02</span><div class="entry"><h2>360M</h2><small>SmolLM2-360M-Instruct-6bit</small></div><div class="result"><strong>65.5 ms</strong><small>Median · p95 145 ms<br>First text 31 ms<br>126.9 tok/s end to end<br>285.3 tok/s reported generation</small></div><div class="answer"><strong>2 / 60 exact</strong><small>0 failed requests · warm-up 135 ms</small></div></article><section class="overview"><h2>Exact answers by task</h2><div class="overflow"><table><thead><tr><th>Category</th><th>135M</th><th>360M</th></tr></thead><tbody><tr><td>Arithmetic</td><td>0 / 12</td><td>0 / 12</td></tr><tr><td>Code</td><td>0 / 12</td><td>2 / 12</td></tr><tr><td>JSON</td><td>0 / 12</td><td>0 / 12</td></tr><tr><td>Instructions</td><td>0 / 12</td><td>0 / 12</td></tr><tr><td>Extraction</td><td>0 / 12</td><td>0 / 12</td></tr></tbody></table></div></section><footer>Apple M2 Max · arm64 · 96 GiB · darwin · Node v26.9.0<br>Full response times for completed requests, including wrong answers. Exact matches ignore outer whitespace only. Temperature 0, 32 token limit. A small sample is sensitive to caching and system load.</footer><section class="trials"><p>First text is the first nonempty streamed content. End-to-end throughput includes prompt processing. Peak memory is process-wide across both resident models. Observed MLX peak (GB) · 0.6</p><h2>Arithmetic · Reply with only the decimal integer. What is 17 + 25?</h2><p>Expected <mark>42</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>54 ms</td><td>21 ms</td><td>11</td><td>No</td><td>17 + 25 = 42</td></tr><tr><td>1</td><td>360M</td><td>62 ms</td><td>27 ms</td><td>11</td><td>No</td><td>17 + 25 = 42</td></tr><tr><td>2</td><td>360M</td><td>69 ms</td><td>27 ms</td><td>11</td><td>No</td><td>17 + 25 = 42</td></tr><tr><td>2</td><td>135M</td><td>62 ms</td><td>21 ms</td><td>11</td><td>No</td><td>17 + 25 = 42</td></tr></tbody></table></div><h2>Arithmetic · Reply with only the decimal integer. What is 12 × 9?</h2><p>Expected <mark>108</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>77 ms</td><td>27 ms</td><td>11</td><td>No</td><td>12 × 9 = 108</td></tr><tr><td>1</td><td>135M</td><td>72 ms</td><td>26 ms</td><td>11</td><td>No</td><td>12 × 9 = 108</td></tr><tr><td>2</td><td>135M</td><td>68 ms</td><td>22 ms</td><td>11</td><td>No</td><td>12 × 9 = 108</td></tr><tr><td>2</td><td>360M</td><td>66 ms</td><td>27 ms</td><td>11</td><td>No</td><td>12 × 9 = 108</td></tr></tbody></table></div><h2>Arithmetic · Reply with only the decimal integer. What is 144 divided by 12?</h2><p>Expected <mark>12</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>63 ms</td><td>20 ms</td><td>14</td><td>No</td><td>144 divided by 12 equals 12.</td></tr><tr><td>1</td><td>360M</td><td>135 ms</td><td>31 ms</td><td>14</td><td>No</td><td>144 divided by 12 is 12.</td></tr><tr><td>2</td><td>360M</td><td>79 ms</td><td>32 ms</td><td>14</td><td>No</td><td>144 divided by 12 is 12.</td></tr><tr><td>2</td><td>135M</td><td>65 ms</td><td>21 ms</td><td>14</td><td>No</td><td>144 divided by 12 equals 12.</td></tr></tbody></table></div><h2>Arithmetic · Reply with only the decimal integer. What is 17 squared?</h2><p>Expected <mark>289</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>58 ms</td><td>26 ms</td><td>10</td><td>No</td><td>17 squared is 289.</td></tr><tr><td>1</td><td>135M</td><td>80 ms</td><td>20 ms</td><td>18</td><td>No</td><td>17 squared is 17 * 17 = 349.</td></tr><tr><td>2</td><td>135M</td><td>77 ms</td><td>19 ms</td><td>18</td><td>No</td><td>17 squared is 17 * 17 = 349.</td></tr><tr><td>2</td><td>360M</td><td>58 ms</td><td>25 ms</td><td>10</td><td>No</td><td>17 squared is 289.</td></tr></tbody></table></div><h2>Arithmetic · Reply with only the decimal integer. What is 15 percent of 240?</h2><p>Expected <mark>36</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>95 ms</td><td>20 ms</td><td>25</td><td>No</td><td>15 percent of 240 is 0.15 * 240 = 38.</td></tr><tr><td>1</td><td>360M</td><td>73 ms</td><td>25 ms</td><td>14</td><td>No</td><td>15 percent of 240 is 15.</td></tr><tr><td>2</td><td>360M</td><td>79 ms</td><td>27 ms</td><td>14</td><td>No</td><td>15 percent of 240 is 15.</td></tr><tr><td>2</td><td>135M</td><td>99 ms</td><td>20 ms</td><td>25</td><td>No</td><td>15 percent of 240 is 0.15 * 240 = 38.</td></tr></tbody></table></div><h2>Arithmetic · Reply with only the decimal integer. What is the next prime after 23?</h2><p>Expected <mark>29</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>75 ms</td><td>30 ms</td><td>13</td><td>No</td><td>23 is the next prime number after 23.</td></tr><tr><td>1</td><td>135M</td><td>63 ms</td><td>21 ms</td><td>13</td><td>No</td><td>The next prime after 23 is 24.</td></tr><tr><td>2</td><td>135M</td><td>101 ms</td><td>20 ms</td><td>13</td><td>No</td><td>The next prime after 23 is 24.</td></tr><tr><td>2</td><td>360M</td><td>145 ms</td><td>47 ms</td><td>13</td><td>No</td><td>23 is the next prime number after 23.</td></tr></tbody></table></div><h2>Code · What integer does this Python expression evaluate to? Reply with only the number. 2 ** 3 ** 2</h2><p>Expected <mark>512</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>151 ms</td><td>42 ms</td><td>19</td><td>No</td><td>The expression `2 ** 3 ** 2` evaluates to `256`.</td></tr><tr><td>1</td><td>360M</td><td>51 ms</td><td>41 ms</td><td>2</td><td>No</td><td>2</td></tr><tr><td>2</td><td>360M</td><td>50 ms</td><td>40 ms</td><td>2</td><td>No</td><td>2</td></tr><tr><td>2</td><td>135M</td><td>102 ms</td><td>30 ms</td><td>19</td><td>No</td><td>The expression `2 ** 3 ** 2` evaluates to `256`.</td></tr></tbody></table></div><h2>Code · What integer does this Python expression evaluate to? Reply with only the number. sum(range(1, 5))</h2><p>Expected <mark>10</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>59 ms</td><td>47 ms</td><td>2</td><td>No</td><td>1</td></tr><tr><td>1</td><td>135M</td><td>99 ms</td><td>28 ms</td><td>20</td><td>No</td><td>The expression `sum(range(1, 5))` evaluates to 15.</td></tr><tr><td>2</td><td>135M</td><td>105 ms</td><td>26 ms</td><td>20</td><td>No</td><td>The expression `sum(range(1, 5))` evaluates to 15.</td></tr><tr><td>2</td><td>360M</td><td>43 ms</td><td>34 ms</td><td>2</td><td>No</td><td>1</td></tr></tbody></table></div><h2>Code · What integer does this Python expression evaluate to? Reply with only the number. len(set([2,2,3]))</h2><p>Expected <mark>2</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>148 ms</td><td>26 ms</td><td>32</td><td>No</td><td>The expression `len(set([2,2,3]))` evaluates to 3.
+
+Here's why:
+
+- `set([2</td></tr><tr><td>1</td><td>360M</td><td>38 ms</td><td>32 ms</td><td>2</td><td>Yes</td><td>2</td></tr><tr><td>2</td><td>360M</td><td>38 ms</td><td>31 ms</td><td>2</td><td>Yes</td><td>2</td></tr><tr><td>2</td><td>135M</td><td>129 ms</td><td>23 ms</td><td>32</td><td>No</td><td>The expression `len(set([2,2,3]))` evaluates to 3.
+
+Here's why:
+
+- `set([2</td></tr></tbody></table></div><h2>Code · What integer does this Python expression evaluate to? Reply with only the number. 7 // 3</h2><p>Expected <mark>2</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>37 ms</td><td>31 ms</td><td>2</td><td>No</td><td>7</td></tr><tr><td>1</td><td>135M</td><td>71 ms</td><td>22 ms</td><td>14</td><td>No</td><td>The expression `7 // 3` evaluates to `1`.</td></tr><tr><td>2</td><td>135M</td><td>71 ms</td><td>24 ms</td><td>14</td><td>No</td><td>The expression `7 // 3` evaluates to `1`.</td></tr><tr><td>2</td><td>360M</td><td>47 ms</td><td>35 ms</td><td>2</td><td>No</td><td>7</td></tr></tbody></table></div><h2>Code · What integer does this Python expression evaluate to? Reply with only the number. len('apple'[1:4])</h2><p>Expected <mark>3</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>136 ms</td><td>31 ms</td><td>32</td><td>No</td><td>The expression `len('apple')[1:4]` evaluates to `1` because the first 4 characters of the string are 'apple'.</td></tr><tr><td>1</td><td>360M</td><td>38 ms</td><td>32 ms</td><td>2</td><td>No</td><td>1</td></tr><tr><td>2</td><td>360M</td><td>37 ms</td><td>30 ms</td><td>2</td><td>No</td><td>1</td></tr><tr><td>2</td><td>135M</td><td>167 ms</td><td>25 ms</td><td>32</td><td>No</td><td>The expression `len('apple')[1:4]` evaluates to `1` because the first 4 characters of the string are 'apple'.</td></tr></tbody></table></div><h2>Code · What integer does this Python expression evaluate to? Reply with only the number. sum(i for i in range(8) if i % 2)</h2><p>Expected <mark>16</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>66 ms</td><td>34 ms</td><td>7</td><td>No</td><td>The number is 4.</td></tr><tr><td>1</td><td>135M</td><td>114 ms</td><td>24 ms</td><td>26</td><td>No</td><td>The expression `sum(i for i in range(8) if i % 2)` evaluates to 15.</td></tr><tr><td>2</td><td>135M</td><td>115 ms</td><td>24 ms</td><td>26</td><td>No</td><td>The expression `sum(i for i in range(8) if i % 2)` evaluates to 15.</td></tr><tr><td>2</td><td>360M</td><td>63 ms</td><td>35 ms</td><td>7</td><td>No</td><td>The number is 4.</td></tr></tbody></table></div><h2>JSON · Read the JSON before | and return only the value at the path after |. Omit quotes. {"id":7,"ok":false} | id</h2><p>Expected <mark>7</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>85 ms</td><td>24 ms</td><td>17</td><td>No</td><td>{
+  "id": 7,
+  "ok": false,
+}</td></tr><tr><td>1</td><td>360M</td><td>91 ms</td><td>31 ms</td><td>16</td><td>No</td><td>{
+  "id": 7,
+  "ok": false
+}</td></tr><tr><td>2</td><td>360M</td><td>92 ms</td><td>32 ms</td><td>16</td><td>No</td><td>{
+  "id": 7,
+  "ok": false
+}</td></tr><tr><td>2</td><td>135M</td><td>91 ms</td><td>25 ms</td><td>17</td><td>No</td><td>{
+  "id": 7,
+  "ok": false,
+}</td></tr></tbody></table></div><h2>JSON · Read the JSON before | and return only the value at the path after |. Omit quotes. {"name":"Lea","city":"Rome"} | city</h2><p>Expected <mark>Rome</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>116 ms</td><td>31 ms</td><td>19</td><td>No</td><td>{
+  "name": "Lea",
+  "city": "Rome"
+}</td></tr><tr><td>1</td><td>135M</td><td>79 ms</td><td>27 ms</td><td>11</td><td>No</td><td>{"name":"Lea","city":"Rome"}</td></tr><tr><td>2</td><td>135M</td><td>85 ms</td><td>27 ms</td><td>11</td><td>No</td><td>{"name":"Lea","city":"Rome"}</td></tr><tr><td>2</td><td>360M</td><td>140 ms</td><td>35 ms</td><td>19</td><td>No</td><td>{
+  "name": "Lea",
+  "city": "Rome"
+}</td></tr></tbody></table></div><h2>JSON · Read the JSON before | and return only the value at the path after |. Omit quotes. {"items":[5,8,9]} | items[1]</h2><p>Expected <mark>8</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>230 ms</td><td>118 ms</td><td>32</td><td>No</td><td>{
+  "items": [
+    {
+      "items": [
+        {
+          "items": [
+            {
+              "items": [
+                {
+                  "items</td></tr><tr><td>1</td><td>360M</td><td>107 ms</td><td>34 ms</td><td>17</td><td>No</td><td>{
+  "items": [5, 8, 9]
+}</td></tr><tr><td>2</td><td>360M</td><td>102 ms</td><td>34 ms</td><td>17</td><td>No</td><td>{
+  "items": [5, 8, 9]
+}</td></tr><tr><td>2</td><td>135M</td><td>138 ms</td><td>24 ms</td><td>32</td><td>No</td><td>{
+  "items": [
+    {
+      "items": [
+        {
+          "items": [
+            {
+              "items": [
+                {
+                  "items</td></tr></tbody></table></div><h2>JSON · Read the JSON before | and return only the value at the path after |. Omit quotes. {"team":{"lead":"Alex"}} | team.lead</h2><p>Expected <mark>Alex</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>107 ms</td><td>31 ms</td><td>18</td><td>No</td><td>{
+  "team": {
+    "lead": "Alex"
+  }
+}</td></tr><tr><td>1</td><td>135M</td><td>148 ms</td><td>24 ms</td><td>32</td><td>No</td><td>{"team":{"lead":"Alex"}}
+
+The JSON is:
+
+```json
+{
+  "team": {
+    "lead": "Alex</td></tr><tr><td>2</td><td>135M</td><td>130 ms</td><td>23 ms</td><td>32</td><td>No</td><td>{"team":{"lead":"Alex"}}
+
+The JSON is:
+
+```json
+{
+  "team": {
+    "lead": "Alex</td></tr><tr><td>2</td><td>360M</td><td>85 ms</td><td>26 ms</td><td>18</td><td>No</td><td>{
+  "team": {
+    "lead": "Alex"
+  }
+}</td></tr></tbody></table></div><h2>JSON · Read the JSON before | and return only the value at the path after |. Omit quotes. {"t":null} | t</h2><p>Expected <mark>null</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>46 ms</td><td>21 ms</td><td>8</td><td>No</td><td>{
+  "t":null}</td></tr><tr><td>1</td><td>360M</td><td>55 ms</td><td>25 ms</td><td>9</td><td>No</td><td>{
+  "t": null
+}</td></tr><tr><td>2</td><td>360M</td><td>56 ms</td><td>25 ms</td><td>9</td><td>No</td><td>{
+  "t": null
+}</td></tr><tr><td>2</td><td>135M</td><td>45 ms</td><td>20 ms</td><td>8</td><td>No</td><td>{
+  "t":null}</td></tr></tbody></table></div><h2>JSON · Read the JSON before | and return only the value at the path after |. Omit quotes. {"ok":true,"no":false} | ok</h2><p>Expected <mark>true</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>86 ms</td><td>26 ms</td><td>15</td><td>No</td><td>{
+  "ok": true,
+  "no": false
+}</td></tr><tr><td>1</td><td>135M</td><td>79 ms</td><td>22 ms</td><td>15</td><td>No</td><td>{
+  "ok": true,
+  "no": false
+}</td></tr><tr><td>2</td><td>135M</td><td>73 ms</td><td>22 ms</td><td>15</td><td>No</td><td>{
+  "ok": true,
+  "no": false
+}</td></tr><tr><td>2</td><td>360M</td><td>88 ms</td><td>35 ms</td><td>15</td><td>No</td><td>{
+  "ok": true,
+  "no": false
+}</td></tr></tbody></table></div><h2>Instructions · Reply with only the last word in this list without punctuation: copper, oak, river</h2><p>Expected <mark>river</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>92 ms</td><td>22 ms</td><td>19</td><td>No</td><td>Reply with only the last word in this list without punctuation: copper, oak, river</td></tr><tr><td>1</td><td>360M</td><td>46 ms</td><td>27 ms</td><td>5</td><td>No</td><td>Oak, river</td></tr><tr><td>2</td><td>360M</td><td>49 ms</td><td>29 ms</td><td>5</td><td>No</td><td>Oak, river</td></tr><tr><td>2</td><td>135M</td><td>125 ms</td><td>25 ms</td><td>19</td><td>No</td><td>Reply with only the last word in this list without punctuation: copper, oak, river</td></tr></tbody></table></div><h2>Instructions · Output exactly the two-letter country code for Japan in uppercase. No explanation.</h2><p>Expected <mark>JP</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>67 ms</td><td>37 ms</td><td>5</td><td>No</td><td>JAPAN.</td></tr><tr><td>1</td><td>135M</td><td>218 ms</td><td>37 ms</td><td>32</td><td>No</td><td>Hangul: 서로 유지된 서울적 세�</td></tr><tr><td>2</td><td>135M</td><td>161 ms</td><td>26 ms</td><td>32</td><td>No</td><td>Hangul: 서로 유지된 서울적 세�</td></tr><tr><td>2</td><td>360M</td><td>63 ms</td><td>40 ms</td><td>5</td><td>No</td><td>JAPAN.</td></tr></tbody></table></div><h2>Instructions · Write blue in uppercase. Output the word alone.</h2><p>Expected <mark>BLUE</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>42 ms</td><td>23 ms</td><td>6</td><td>No</td><td>Blue is a word.</td></tr><tr><td>1</td><td>360M</td><td>37 ms</td><td>31 ms</td><td>2</td><td>No</td><td>Blue</td></tr><tr><td>2</td><td>360M</td><td>38 ms</td><td>31 ms</td><td>2</td><td>No</td><td>Blue</td></tr><tr><td>2</td><td>135M</td><td>44 ms</td><td>23 ms</td><td>6</td><td>No</td><td>Blue is a word.</td></tr></tbody></table></div><h2>Instructions · Repeat only the first character of cedar.</h2><p>Expected <mark>c</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>40 ms</td><td>30 ms</td><td>3</td><td>No</td><td>C-</td></tr><tr><td>1</td><td>135M</td><td>35 ms</td><td>22 ms</td><td>4</td><td>No</td><td>Cedar.</td></tr><tr><td>2</td><td>135M</td><td>33 ms</td><td>20 ms</td><td>4</td><td>No</td><td>Cedar.</td></tr><tr><td>2</td><td>360M</td><td>38 ms</td><td>27 ms</td><td>3</td><td>No</td><td>C-</td></tr></tbody></table></div><h2>Instructions · Return the five letters of lemon in reverse order with no spaces.</h2><p>Expected <mark>nomel</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>62 ms</td><td>22 ms</td><td>13</td><td>No</td><td>Lemon is a fruit that is often confused with lemons.</td></tr><tr><td>1</td><td>360M</td><td>104 ms</td><td>28 ms</td><td>21</td><td>No</td><td>The five letters of the word "LEMON" in reverse order are: LEMON.</td></tr><tr><td>2</td><td>360M</td><td>103 ms</td><td>28 ms</td><td>21</td><td>No</td><td>The five letters of the word "LEMON" in reverse order are: LEMON.</td></tr><tr><td>2</td><td>135M</td><td>67 ms</td><td>21 ms</td><td>13</td><td>No</td><td>Lemon is a fruit that is often confused with lemons.</td></tr></tbody></table></div><h2>Instructions · Return the middle letter of the word clock. No punctuation.</h2><p>Expected <mark>o</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>147 ms</td><td>27 ms</td><td>32</td><td>No</td><td>The word "clock" has two middle letters: 'c' and 'l'. Since there are two middle letters, the word "clock" has two middle</td></tr><tr><td>1</td><td>135M</td><td>74 ms</td><td>28 ms</td><td>10</td><td>No</td><td>The word "clock" is "clock".</td></tr><tr><td>2</td><td>135M</td><td>71 ms</td><td>26 ms</td><td>10</td><td>No</td><td>The word "clock" is "clock".</td></tr><tr><td>2</td><td>360M</td><td>171 ms</td><td>30 ms</td><td>32</td><td>No</td><td>The word "clock" has two middle letters: 'c' and 'l'. Since there are two middle letters, the word "clock" has two middle</td></tr></tbody></table></div><h2>Extraction · Which color follows red in 'red blue green'? Return only the answer.</h2><p>Expected <mark>blue</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>81 ms</td><td>24 ms</td><td>15</td><td>No</td><td>The color that follows red in 'red blue green' is blue.</td></tr><tr><td>1</td><td>360M</td><td>105 ms</td><td>33 ms</td><td>18</td><td>No</td><td>The color that follows red in the sequence 'red blue green' is 'blue'.</td></tr><tr><td>2</td><td>360M</td><td>100 ms</td><td>29 ms</td><td>18</td><td>No</td><td>The color that follows red in the sequence 'red blue green' is 'blue'.</td></tr><tr><td>2</td><td>135M</td><td>81 ms</td><td>22 ms</td><td>15</td><td>No</td><td>The color that follows red in 'red blue green' is blue.</td></tr></tbody></table></div><h2>Extraction · Extract the port from localhost:9001. Return only the answer.</h2><p>Expected <mark>9001</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>65 ms</td><td>31 ms</td><td>7</td><td>No</td><td>localhost:9001</td></tr><tr><td>1</td><td>135M</td><td>80 ms</td><td>28 ms</td><td>10</td><td>No</td><td>The port is 9001.</td></tr><tr><td>2</td><td>135M</td><td>95 ms</td><td>33 ms</td><td>10</td><td>No</td><td>The port is 9001.</td></tr><tr><td>2</td><td>360M</td><td>87 ms</td><td>40 ms</td><td>7</td><td>No</td><td>localhost:9001</td></tr></tbody></table></div><h2>Extraction · From 'Item 12 weighs 3 kg' return the mass as an integer. Return only the answer.</h2><p>Expected <mark>3</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>118 ms</td><td>35 ms</td><td>19</td><td>No</td><td>From 'Item 12 weighs 3 kg' return the mass as an integer.</td></tr><tr><td>1</td><td>360M</td><td>50 ms</td><td>36 ms</td><td>3</td><td>No</td><td>12</td></tr><tr><td>2</td><td>360M</td><td>46 ms</td><td>34 ms</td><td>3</td><td>No</td><td>12</td></tr><tr><td>2</td><td>135M</td><td>93 ms</td><td>26 ms</td><td>19</td><td>No</td><td>From 'Item 12 weighs 3 kg' return the mass as an integer.</td></tr></tbody></table></div><h2>Extraction · Which month number appears in 2024-07-19? Use two digits. Return only the answer.</h2><p>Expected <mark>07</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>112 ms</td><td>35 ms</td><td>20</td><td>No</td><td>The month number in 2024-07-19 is 7.</td></tr><tr><td>1</td><td>135M</td><td>100 ms</td><td>21 ms</td><td>23</td><td>No</td><td>The month number that appears in 2024-07-19 is 10.</td></tr><tr><td>2</td><td>135M</td><td>112 ms</td><td>20 ms</td><td>23</td><td>No</td><td>The month number that appears in 2024-07-19 is 10.</td></tr><tr><td>2</td><td>360M</td><td>162 ms</td><td>35 ms</td><td>20</td><td>No</td><td>The month number in 2024-07-19 is 7.</td></tr></tbody></table></div><h2>Extraction · Return the email domain from sam@example.org. Return only the answer.</h2><p>Expected <mark>example.org</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>135M</td><td>66 ms</td><td>29 ms</td><td>10</td><td>No</td><td>The answer is: "Sam.com."</td></tr><tr><td>1</td><td>360M</td><td>50 ms</td><td>27 ms</td><td>6</td><td>No</td><td>Sam@example.org</td></tr><tr><td>2</td><td>360M</td><td>46 ms</td><td>25 ms</td><td>6</td><td>No</td><td>Sam@example.org</td></tr><tr><td>2</td><td>135M</td><td>59 ms</td><td>21 ms</td><td>10</td><td>No</td><td>The answer is: "Sam.com."</td></tr></tbody></table></div><h2>Extraction · Which name appears twice in Ava, Bo, Mia, Bo? Return only the answer.</h2><p>Expected <mark>Bo</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody><tr><td>1</td><td>360M</td><td>38 ms</td><td>28 ms</td><td>3</td><td>No</td><td>Ava</td></tr><tr><td>1</td><td>135M</td><td>90 ms</td><td>22 ms</td><td>19</td><td>No</td><td>The name that appears twice in Ava, Bo, Mia, Bo is Ava.</td></tr><tr><td>2</td><td>135M</td><td>86 ms</td><td>21 ms</td><td>19</td><td>No</td><td>The name that appears twice in Ava, Bo, Mia, Bo is Ava.</td></tr><tr><td>2</td><td>360M</td><td>40 ms</td><td>30 ms</td><td>3</td><td>No</td><td>Ava</td></tr></tbody></table></div></section></main></html>
