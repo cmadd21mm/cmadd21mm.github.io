@@ -35,7 +35,7 @@
     <main>
       <nav>
         <a class="brand" href="../"><img src="../mark.svg" alt="" />cmadd21mm</a
-        ><a href="https://github.com/cmadd21mm/venicebar">☆ Star on GitHub</a>
+        ><a href="https://github.com/cmadd21mm/venicebar">Source on GitHub ↗</a>
       </nav>
       <div class="detail">
         <div>
@@ -50,10 +50,9 @@
               /></svg
           ></span>
           <h1>VeniceBar</h1>
-          <h2>Check DIEM between calls.</h2>
           <p>
-            Follow your Venice balance, net consumption and next reset without
-            leaving the Mac menu bar.
+            See how your DIEM balance has changed since the first reading and
+            when Venice will reset it.
           </p>
           <a
             class="button"
@@ -61,9 +60,8 @@
             >Build for macOS 14+ ↗</a
           >
           <p>
-            Try sample first. Connecting with a dedicated Venice inference key
-            starts a new baseline. Other activity and credits can change net
-            usage.
+            A reconnect or a new epoch starts a fresh baseline. Credits and
+            usage from other clients affect this number.
           </p>
           <h2>Build with Xcode tools</h2>
           <pre>
@@ -72,80 +70,7 @@ cd venicebar
 bash build.sh
 open .build/VeniceBar.app</pre>
         </div>
-        <picture
-          ><source
-            media="(prefers-reduced-motion: reduce)"
-            srcset="preview.png" />
-          <img src="demo.gif" alt="VeniceBar walkthrough with sample data"
-        /></picture>
-      </div>
-      <h2>Related tools</h2>
-      <br />
-      <div class="grid">
-        <article
-          data-platform="Mac"
-          data-search="openai-api cost-tracking usage-monitor swiftui macos-menubar"
-        >
-          <div class="row">
-            <span class="cap" style="--c: #adafff"
-              ><svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
-                <path
-                  d="M5 25A14 14 0 1 1 31 25 M18 22L25 13 M15 27H21"
-                  stroke="currentColor"
-                  stroke-width="3.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                /></svg
-            ></span>
-            <h2><a href="../menumeter/">MenuMeter</a></h2>
-            <span class="platform">Mac</span>
-          </div>
-          <h3>Watch your OpenAI spending.</h3>
-          <p>
-            See organization costs, request counts and remaining monthly budget
-            in the Mac menu bar.
-          </p>
-          <div class="links">
-            <a href="../menumeter/">View project →</a
-            ><a
-              href="https://github.com/cmadd21mm/menumeter"
-              aria-label="Star MenuMeter on GitHub"
-              >☆ GitHub</a
-            >
-          </div>
-        </article>
-        <article
-          data-platform="Browser"
-          data-search="model-routing local-first pricing developer-tools ai-inference"
-        >
-          <div class="row">
-            <span class="cap" style="--c: #8ddaff"
-              ><svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
-                <path
-                  d="M18 4A14 14 0 1 0 32 18 M18 11A7 7 0 1 0 25 18 M18 18L31 5"
-                  stroke="currentColor"
-                  stroke-width="3.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                /></svg
-            ></span>
-            <h2><a href="../antscope/">AntScope</a></h2>
-            <span class="platform">Browser</span>
-          </div>
-          <h3>Inspect an AntSeed buyer catalog.</h3>
-          <p>
-            Compare seller trust, reported health and text prices. Filter a
-            snapshot and copy an exact routing ID.
-          </p>
-          <div class="links">
-            <a href="../antscope/">Open tool →</a
-            ><a
-              href="https://github.com/cmadd21mm/antscope"
-              aria-label="Star AntScope on GitHub"
-              >☆ GitHub</a
-            >
-          </div>
-        </article>
+        <img src="preview.png" alt="venicebar offline example" />
       </div>
       <footer>
         <a href="../">← All tools</a

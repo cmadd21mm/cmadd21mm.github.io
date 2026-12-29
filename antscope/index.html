@@ -77,9 +77,9 @@ header small {
   text-transform: uppercase;
 }
 h1 {
-  font: 680 clamp(38px, 5.5vw, 70px)/1.05 system-ui;
-  letter-spacing: -0.06em;
-  margin: 48px 0 26px;
+  font: 680 clamp(28px, 4vw, 44px)/1.05 system-ui;
+  letter-spacing: -0.04em;
+  margin: 26px 0 24px;
 }
 h2,
 h3,
@@ -96,20 +96,12 @@ h3 {
 a {
   color: inherit;
 }
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 20px;
-  align-items: start;
-}
 section {
   min-width: 0;
   padding: clamp(16px, 2.3vw, 29px);
-  border-radius: 24px;
+  border-radius: 8px;
   background: var(--card);
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--ink) 3%, transparent),
-    0 12px 38px #08142508;
+  border: 1px solid var(--edge);
   display: grid;
   gap: 18px;
   grid-template-columns: minmax(0, 1fr);
@@ -130,8 +122,7 @@ label {
 textarea,
 input,
 select,
-button,
-.button {
+button {
   font: inherit;
   border: 0;
   color: inherit;
@@ -140,7 +131,7 @@ textarea,
 input,
 select {
   width: 100%;
-  border-radius: 12px;
+  border-radius: 7px;
   background: var(--wash);
   padding: 12px;
   font-size: 15px;
@@ -150,11 +141,6 @@ input[type="checkbox"],
 input[type="range"] {
   accent-color: var(--accent);
   width: auto;
-}
-textarea {
-  resize: vertical;
-  min-height: 195px;
-  line-height: 1.65;
 }
 pre,
 code,
@@ -166,28 +152,22 @@ output {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-button,
-.button {
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
-  border-radius: 100px;
+  border-radius: 8px;
   background: var(--accent);
   color: var(--card);
   padding: 11px 19px;
-  transition:
-    transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
-    opacity 0.2s;
 }
-button:hover,
-.button:hover {
-  transform: translateY(-2px);
-}
-button:active {
-  transform: scale(0.98);
+button:enabled:hover {
+  filter: brightness(1.08);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .soft {
   background: var(--wash);
@@ -205,7 +185,7 @@ summary:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
-.row > label:not(.button) {
+.row > label {
   flex: 1 1 105px;
 }
 .left {
@@ -265,9 +245,6 @@ footer {
   display: none !important;
 }
 @media (max-width: 760px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
   main {
     padding: 22px 16px;
   }
@@ -276,17 +253,6 @@ footer {
   }
   header small {
     font-size: 10px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  section {
-    animation: rise 0.45s cubic-bezier(0.22, 0.8, 0.3, 1);
-  }
-  @keyframes rise {
-    from {
-      transform: translateY(9px);
-      opacity: 0.25;
-    }
   }
 }
 .top {
@@ -315,10 +281,23 @@ td button {
   padding: 7px 12px;
 }
 
-    .toolnav,.more{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-weight:600;font-size:14px}.toolnav{margin:0 0 26px;padding-bottom:16px;border-bottom:1px solid var(--edge)}.toolnav a,.more a{color:var(--ink);text-decoration:none}.toolnav a:first-child{margin-right:auto}.toolnav a:last-child{padding:9px 14px;border-radius:30px;background:var(--accent);color:var(--card)}.toolnav a:hover,.more a:hover{text-decoration:underline}.more{margin:28px 0 10px;line-height:1.7}.more p{width:100%;font-weight:400;color:var(--muted)}.more a{color:var(--accent)}</style>
+.scroll-hint {
+  display: none;
+}
+.scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .scroll-hint {
+    display: block;
+  }
+}
+
+    .toolnav{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--edge)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}</style>
   </head>
   <body>
-    <main><nav class="toolnav"><a href="../">← All tools</a><a href="https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html">Download</a><a href="https://github.com/cmadd21mm/antscope">☆ Star on GitHub</a></nav>
+    <main><nav class="toolnav"><a href="../">← All tools</a><a href="https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html">Offline HTML</a><a href="https://github.com/cmadd21mm/antscope">GitHub ↗</a></nav>
       <header>
         <b
           ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -331,9 +310,9 @@ td button {
               fill="none"
             /></svg
           >AntScope</b
-        ><small>AntSeed catalog viewer</small>
+        ><small>Read-only · USD per million tokens</small>
       </header>
-      <h1>Explore the market.</h1>
+      <h1>AntSeed text offers</h1>
       <div class="row top">
         <div class="row left">
           <button id="refresh">Read local buyer</button
@@ -378,12 +357,23 @@ td button {
           >
         </div>
         <div class="row">
-          <h2>Text offers</h2>
+          <h2>Screen results</h2>
+          <label class="only"
+            ><input type="checkbox" id="healthy" />Require healthy status</label
+          >
           <label class="only"
             ><input type="checkbox" id="only" />Show passing only</label
           >
         </div>
-        <div class="scroll">
+        <small class="scroll-hint"
+          >Scroll across for health, screening results and routing IDs.</small
+        >
+        <div
+          class="scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Offers by seller"
+        >
           <table>
             <thead>
               <tr>
@@ -401,9 +391,9 @@ td button {
           </table>
         </div>
         <p class="hint">
-          This screen checks reported trust, input cap and known failures.
-          Health is self-reported. A passing offer can still be unavailable or
-          excluded by your router.
+          Failing offers are always excluded from passes. Require healthy status
+          to exclude missing or other states. Health is self-reported. A passing
+          offer can still be unavailable or excluded by your router.
         </p>
         <details>
           <summary>How to import a buyer snapshot</summary>
@@ -416,7 +406,7 @@ td button {
       </section>
 
       <p id="notice" role="status"></p>
-      <aside class="more"><p><strong>Try it.</strong> Choose Show passing only, then raise minimum trust to 80. Import a snapshot for your own buyer. Passing the screen does not guarantee routing.</p>Related tools <a href="../venicebar/">VeniceBar →</a><a href="../promptcost/">PromptCost →</a></aside><footer>
+      <footer>
         Independent viewer · No inference requests or wallet access.
         <a
           href="https://github.com/cmadd21mm/antscope"
@@ -427,35 +417,10 @@ td button {
       </footer>
     </main>
     <script type="module">
-      var i=e=>document.getElementById(e),l=e=>i("notice").textContent=e;async function y(e){try{await navigator.clipboard.writeText(e),l("Copied to clipboard.")}catch{l("Clipboard unavailable. Select the output or download it instead.")}}function g(e){async function r(t){if(t){l("");try{if(t.size>25*1024**2)throw Error("Choose a file under 25 MB.");await e(t)}catch(n){l(n.message)}}}i("file").onchange=t=>{r(t.target.files[0]),t.target.value=""},document.ondragover=t=>{t.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=t=>{t.preventDefault(),document.body.classList.remove("drop"),r(t.dataTransfer.files[0])}}function w(e){if(!Array.isArray(e?.data))throw Error("Expected a /v1/models catalog with a data array.");let r=[];for(let t of e.data)if(Array.isArray(t?.peers))for(let n of t.peers){if((n?.type??t.type)!=="text"||!n?.peerId||!n.serviceId||n.unitBillingModels)continue;let o=s=>Number.isFinite(s)&&s>=0?s:null,a=n.effectiveReputationScore;r.push({name:String(n.displayName||n.provider||n.peerId),id:String(n.peerId),model:String(t.id||n.serviceId),route:n.peerId+"@"+n.serviceId,health:n.health?.status||"unknown",score:Number.isFinite(a)&&a>=0&&a<=100?a:null,input:o(n.inputUsdPerMillion),output:o(n.outputUsdPerMillion),cache:o(n.cachedInputUsdPerMillion)})}return r}function p(e,r,t){return e.health==="failing"?"Failing":e.score===null?"Unscored":e.score<r?"Low trust":e.input===null||e.output===null?"No price":e.input>t?"Over cap":"Pass"}var b=[],c=0;function x(){i("rows").replaceChildren(),i("metrics").replaceChildren();let e=i("trust").valueAsNumber,r=i("max").value===""?1/0:i("max").valueAsNumber;if(!(e>=0&&e<=100&&r>=0)){l("Enter a minimum from 0 to 100 and a nonnegative cap.");return}l("");let t=b.filter(o=>[o.id,o.model,o.name,o.route].join(" ").toLowerCase().includes(i("q").value.toLowerCase())),n=t.filter(o=>p(o,e,r)==="Pass");for(let[o,a]of[[new Set(t.map(s=>s.model)).size,"Models"],[new Set(t.map(s=>s.id)).size,"Sellers"],[t.length,"Offers"],[n.length,"Passing"]]){let s=document.createElement("div");s.innerHTML='<div class="big">'+o+"</div><small>"+a+"</small>",i("metrics").append(s)}i("only").checked&&(t=n),t.sort((o,a)=>i("sort").value==="model"?o.model.localeCompare(a.model):i("sort").value==="score"?(a.score??-1)-(o.score??-1):(o.input??1/0)-(a.input??1/0));for(let o of t.slice(0,1e3)){let a=i("rows").insertRow(),s=a.insertCell(),f=document.createElement("b"),u=document.createElement("small");f.textContent=o.model,u.textContent=o.name+" \xB7 "+o.id.slice(0,8),u.title=o.id,s.append(f,u);for(let h of[o.score?.toFixed(2),o.input,o.cache,o.output,o.health,p(o,e,r)]){let v=a.insertCell();v.textContent=h??"\u2014",h==="Pass"&&(v.className="pass")}let d=document.createElement("button");d.className="soft",d.textContent="Copy",d.title=o.route,d.onclick=()=>y(o.route),a.insertCell().append(d)}t.length||l("No matching text offers."),t.length>1e3&&l("First 1,000 matches shown. Narrow the filter to see more.")}function m(e,r){b=w(e),i("source").textContent=r,x()}i("demo").onclick=()=>{c++,m({data:["atlas-32b","spruce-mini","vale-70b"].map((e,r)=>({id:e,type:"text",peers:["Seabird","Tern"].map((t,n)=>({displayName:t,peerId:(n?"b":"a").repeat(40),serviceId:e,inputUsdPerMillion:[.8,.14,1.25,.62,.1,1.05][r+n*3],outputUsdPerMillion:[2,.5,4][r],cachedInputUsdPerMillion:n?.05:null,effectiveReputationScore:[[81,62],[76,42],[null,58]][r][n],health:{status:n&&r===2?"failing":"healthy"}}))}))},"Sample data")};i("open").onclick=()=>i("file").click();g(async e=>{let r=++c,t=JSON.parse(await e.text());r===c&&m(t,"Imported \xB7 "+e.name)});i("refresh").onclick=async()=>{let e=++c;l("Contacting local buyer\u2026");try{let r=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!r.ok)throw Error();let t=await r.json();e===c&&m(t,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{e===c&&l("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let e of["q","sort","only","max","trust"])i(e).oninput=x;i("demo").click();
+      var i=e=>document.getElementById(e),l=e=>i("notice").textContent=e;async function v(e){try{await navigator.clipboard.writeText(e),l("Copied to clipboard.")}catch{l("Clipboard unavailable. Select the output or download it instead.")}}function g(e){async function r(t){if(t){l("");try{if(t.size>25*1024**2)throw Error("Choose a file under 25 MB.");await e(t)}catch(o){l(o.message)}}}i("file").onchange=t=>{r(t.target.files[0]),t.target.value=""},document.ondragover=t=>{t.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=t=>{t.preventDefault(),document.body.classList.remove("drop"),r(t.dataTransfer.files[0])}}function w(e){if(!Array.isArray(e?.data))throw Error("Expected a /v1/models catalog with a data array.");let r=[];for(let t of e.data)if(Array.isArray(t?.peers))for(let o of t.peers){if((o?.type??t.type)!=="text"||![o?.peerId,o?.serviceId].every(a=>typeof a=="string"&&a.length>0&&!/[\s@\x00-\x1f]/.test(a))||o.unitBillingModels)continue;let n=a=>Number.isFinite(a)&&a>=0?a:null,s=o.effectiveReputationScore;r.push({name:String(o.displayName||o.provider||o.peerId),id:String(o.peerId),model:String(t.id||o.serviceId),route:o.peerId+"@"+o.serviceId,health:o.health?.status||"unknown",score:Number.isFinite(s)&&s>=0&&s<=100?s:null,input:n(o.inputUsdPerMillion),output:n(o.outputUsdPerMillion),cache:n(o.cachedInputUsdPerMillion)})}return r}function p(e,r,t,o=!1){return e.health==="failing"?"Failing":o&&e.health!=="healthy"?"Unconfirmed":e.score===null?"Unscored":e.score<r?"Low trust":e.input===null||e.output===null?"No price":e.input>t?"Over cap":"Pass"}var b=[],c=0;function x(){i("rows").replaceChildren(),i("metrics").replaceChildren();let e=i("trust").valueAsNumber,r=i("max").value===""?1/0:i("max").valueAsNumber;if(!(e>=0&&e<=100&&r>=0)){l("Enter a minimum from 0 to 100 and a nonnegative cap.");return}l("");let t=b.filter(n=>[n.id,n.model,n.name,n.route].join(" ").toLowerCase().includes(i("q").value.toLowerCase())),o=t.filter(n=>p(n,e,r,i("healthy").checked)==="Pass");for(let[n,s]of[[new Set(t.map(a=>a.model)).size,"Models"],[new Set(t.map(a=>a.id)).size,"Sellers"],[t.length,"Offers"],[o.length,"Passing"]]){let a=document.createElement("div");a.innerHTML='<div class="big">'+n+"</div><small>"+s+"</small>",i("metrics").append(a)}i("only").checked&&(t=o),t.sort((n,s)=>i("sort").value==="model"?n.model.localeCompare(s.model):i("sort").value==="score"?(s.score??-1)-(n.score??-1):(n.input??1/0)-(s.input??1/0));for(let n of t.slice(0,1e3)){let s=i("rows").insertRow(),a=s.insertCell(),m=document.createElement("b"),d=document.createElement("small");m.textContent=n.model,d.textContent=n.name+" \xB7 "+n.id.slice(0,8),d.title=n.id,a.append(m,d);for(let h of[n.score?.toFixed(2),n.input,n.cache,n.output,n.health,p(n,e,r,i("healthy").checked)]){let y=s.insertCell();y.textContent=h??"\u2014",h==="Pass"&&(y.className="pass")}let u=document.createElement("button");u.className="soft",u.textContent="Copy",u.title=n.route,u.setAttribute("aria-label","Copy route "+n.route),u.onclick=()=>v(n.route),s.insertCell().append(u)}t.length||l("No matching text offers."),t.length>1e3&&l("First 1,000 matches shown. Narrow the filter to see more.")}function f(e,r){b=w(e),i("source").textContent=r,x()}i("demo").onclick=()=>{c++,f({data:["atlas-32b","spruce-mini","vale-70b"].map((e,r)=>({id:e,type:"text",peers:["Seabird","Tern"].map((t,o)=>({displayName:t,peerId:(o?"b":"a").repeat(40),serviceId:e,inputUsdPerMillion:[.8,.14,1.25,.62,.1,1.05][r+o*3],outputUsdPerMillion:[2,.5,4][r],cachedInputUsdPerMillion:o?.05:null,effectiveReputationScore:[[81,62],[76,42],[null,58]][r][o],health:{status:o&&r===2?"failing":r===1&&!o?"unknown":"healthy"}}))}))},"Sample data")};i("open").onclick=()=>i("file").click();g(async e=>{let r=++c,t;try{t=JSON.parse(await e.text())}catch{r===c&&l("Invalid JSON. The previous catalog is still shown.");return}r===c&&f(t,"Imported \xB7 "+e.name)});i("refresh").onclick=async()=>{let e=++c;l("Contacting local buyer\u2026");try{let r=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!r.ok)throw Error();let t=await r.json();e===c&&f(t,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{e===c&&l("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let e of["q","sort","only","healthy","max","trust"])i(e).oninput=x;i("demo").click();
 
     </script>
   </body>
 </html>
 
-<!-- esbuild
-MIT License
-
-Copyright (c) 2020 Evan Wallace
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-
-
- -->
+<!--  -->
