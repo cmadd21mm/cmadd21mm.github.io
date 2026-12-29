@@ -11,323 +11,417 @@
  <meta property="og:type" content="website"><meta property="og:title" content="AntScope · Inspect an AntSeed buyer catalog"><meta property="og:description" content="Compare seller trust, reported health and text prices. Filter a snapshot and copy an exact routing ID."><meta property="og:url" content="https://cmadd21mm.github.io/antscope/">
  <meta property="og:image" content="https://cmadd21mm.github.io/antscope/share.png"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta property="og:image:alt" content="AntScope · Inspect an AntSeed buyer catalog"><meta name="twitter:card" content="summary_large_image"><meta name="referrer" content="no-referrer">
     <style>
-      :root {
-  --accent: #77d9fb;
-  --bg: #0c1523;
-  --ink: #ecf4ff;
-  --card: #17243a;
-  --muted: color-mix(in srgb, var(--ink) 74%, var(--card));
-  --wash: color-mix(in srgb, var(--ink) 6%, var(--card));
-  --edge: color-mix(in srgb, var(--ink) 13%, transparent);
-  color-scheme: dark;
-}
-* {
+      * {
   box-sizing: border-box;
 }
-body {
-  margin: 0;
-  color: var(--ink);
-  background: var(--bg);
-  font:
-    15px/1.5 ui-sans-serif,
-    system-ui,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-main {
-  max-width: 1180px;
-  padding: 32px clamp(16px, 4vw, 60px);
-  margin: auto;
-}
-header,
-footer,
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-header b {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  letter-spacing: -0.04em;
-}
-svg {
-  width: 34px;
-  height: 34px;
-  padding: 6px;
-  background: var(--accent);
-  color: var(--card);
-  border-radius: 10px;
-}
-small,
-footer,
-label,
-.hint {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: 500;
-}
-header small {
-  letter-spacing: 0.1em;
-  font-size: 11px;
-  text-transform: uppercase;
-}
-h1 {
-  font: 680 clamp(28px, 4vw, 44px)/1.05 system-ui;
-  letter-spacing: -0.04em;
-  margin: 26px 0 24px;
-}
+body,
+h1,
 h2,
 h3,
-p {
+p,
+figure,
+pre {
   margin: 0;
 }
-h2 {
-  font-size: 21px;
-  letter-spacing: -0.035em;
+[hidden],
+#notice:empty {
+  display: none !important;
 }
-h3 {
-  font-size: 15px;
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+input,
+textarea,
+select {
+  max-width: 100%;
+}
+button,
+summary,
+select,
+input[type="checkbox"] {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  font-weight: 600;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.48;
 }
 a {
   color: inherit;
 }
-section {
-  min-width: 0;
-  padding: clamp(16px, 2.3vw, 29px);
-  border-radius: 8px;
-  background: var(--card);
-  border: 1px solid var(--edge);
-  display: grid;
-  gap: 18px;
-  grid-template-columns: minmax(0, 1fr);
-}
-section + section:not(.grid section) {
-  margin-top: 22px;
-}
-.stack {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-}
-label {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-textarea,
-input,
-select,
-button {
-  font: inherit;
-  border: 0;
-  color: inherit;
-}
-textarea,
-input,
-select {
-  width: 100%;
-  border-radius: 7px;
-  background: var(--wash);
-  padding: 12px;
-  font-size: 15px;
-  min-width: 0;
-}
-input[type="checkbox"],
-input[type="range"] {
-  accent-color: var(--accent);
-  width: auto;
-}
-pre,
-code,
-.mono,
-output {
-  font:
-    13px/1.65 ui-monospace,
-    monospace;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--card);
-  padding: 11px 19px;
-}
-button:enabled:hover {
-  filter: brightness(1.08);
+button:enabled:hover,
+summary:hover {
+  filter: brightness(0.93);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.soft {
-  background: var(--wash);
-  color: var(--ink);
-}
-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-input:focus-visible,
-textarea:focus-visible,
-button:focus-visible,
-select:focus-visible,
-summary:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-.row > label {
-  flex: 1 1 105px;
-}
-.left {
-  justify-content: flex-start;
-}
-.big {
-  font-size: clamp(26px, 3vw, 42px);
-  font-weight: 620;
-  line-height: 1.15;
-  letter-spacing: -0.045em;
-  overflow-wrap: anywhere;
-  color: var(--accent);
-}
-.scroll {
-  overflow: auto;
-  max-height: 430px;
-}
-table {
-  width: 100%;
-  font-size: 14px;
-  border-spacing: 0;
-  text-align: left;
-}
-th,
-td {
-  padding: 12px 10px;
-  box-shadow: inset 0 -1px var(--edge);
-  white-space: nowrap;
-}
-th {
-  font-size: 12px;
-  color: var(--muted);
-  background: var(--card);
-  position: sticky;
-  top: 0;
-}
-summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-details[open] summary {
-  margin-bottom: 14px;
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 footer {
-  margin-top: 25px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 24px 0;
+  font: 12px/1.5 system-ui;
+  color: var(--sub);
 }
 #notice {
-  margin-top: 18px;
-  color: var(--accent);
-  font-weight: 600;
+  margin-top: 16px;
   overflow-wrap: anywhere;
+  font: 600 14px/1.6 system-ui;
 }
-.drop {
-  outline: 3px dashed var(--accent);
+body.drop {
+  outline: 4px dashed var(--focus);
+  outline-offset: -6px;
 }
-[hidden] {
-  display: none !important;
-}
-@media (max-width: 760px) {
-  main {
-    padding: 22px 16px;
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.75, 0.3, 1),
+      filter 0.2s;
   }
-  h1 {
-    margin-top: 32px;
-  }
-  header small {
-    font-size: 10px;
+  button:enabled:active {
+    transform: translateY(1px);
   }
 }
-.top {
-  margin-bottom: 25px;
+
+:root {
+  color-scheme: dark;
+  --focus: #3bf7db;
+  --sub: #a4b9cc;
+  --edge: #294153;
+  --mono: ui-monospace, "Courier New", monospace;
 }
+body {
+  background: #05121f;
+  color: #e3f1fa;
+  font: 14px/1.55 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  max-width: 1350px;
+  margin: auto;
+  padding: 20px 4vw;
+}
+header,
+h1,
+.sources,
+.row,
+.only,
+figcaption,
+.key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header,
+figcaption {
+  justify-content: space-between;
+}
+header {
+  margin: 12px 0 23px;
+}
+h1 {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+svg,
+.pass,
 #source,
-.pass {
-  color: var(--accent);
+#metrics > div:last-child,
+.key span:first-child {
+  color: var(--focus);
+}
+button,
+input,
+select {
+  background: #102537;
+  padding: 10px 14px;
+  border: 1px solid #335168;
+  border-radius: 6px;
+  font-size: 13px;
+}
+#refresh {
+  background: var(--focus);
+  color: #071e25;
+  border-color: transparent;
+}
+#demo {
+  background: transparent;
+}
+.scan {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  gap: 36px;
+  background: linear-gradient(112deg, #0c2a3c, #091d30 48%, #0b273b);
+  border-radius: 12px;
+  padding: 22px 28px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 0 0 1px #244159;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+#source {
+  font: 13px var(--mono);
   overflow-wrap: anywhere;
 }
 #metrics {
-  padding: 8px 4% 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 18px;
+  gap: 12px;
+}
+.big {
+  font: 500 32px/1.1 var(--mono);
+}
+small,
+figcaption span,
+.key,
+.hint {
+  color: var(--sub);
+  font-size: 12px;
+}
+figure {
+  min-width: 0;
+}
+figcaption {
+  font-weight: 600;
+}
+#plot {
+  height: 126px;
+  position: relative;
+  margin: 16px 18px 30px 30px;
+  background-image:
+    linear-gradient(#9ee8ff12 1px, transparent 1px),
+    linear-gradient(90deg, #9ee8ff12 1px, transparent 1px);
+  background-size: 10% 25%;
+  box-shadow: inset -1px -1px #9ee8ff30;
+}
+#plot span {
+  position: absolute;
+  font: 11px var(--mono);
+  color: var(--sub);
+  transform: translate(-50%, 50%);
+}
+#plot i {
+  position: absolute;
+  transform: translate(-50%, 50%);
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 5px #ffad7226;
+  color: #ffac70;
+}
+#plot i.pass {
+  color: var(--focus);
+  box-shadow:
+    0 0 0 5px #3bf7db25,
+    0 0 16px #3bf7db77;
+}
+.key span:nth-child(2) {
+  color: #ffac70;
+}
+.key span:not(:last-child):before {
+  content: "●";
+  margin-right: 6px;
+}
+.key span:last-child {
+  margin-left: auto;
+}
+.row {
+  margin: 18px 0;
+}
+.row label:not(.only) {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 134px;
+  color: #bfd0e0;
+  font-size: 13px;
+}
+.row label.query {
+  flex-grow: 2;
+}
+label input,
+select {
+  width: 100%;
+  color: white;
+  font-size: 14px;
+}
+input::placeholder {
+  color: #95abbf;
+}
+.row h2 {
+  margin-right: auto;
+}
+.only {
+  gap: 5px;
+  color: #c7d6de;
+  font-size: 13px;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--focus);
+}
+.scroll {
+  overflow: auto;
+  max-height: 515px;
+}
+table {
+  width: 100%;
+  white-space: nowrap;
+  border-spacing: 0;
+  text-align: left;
+  font: 13px var(--mono);
+}
+th,
+td {
+  padding: 10px 12px;
   border-bottom: 1px solid var(--edge);
 }
-.row > .query {
-  flex-grow: 2.5 !important;
+th {
+  position: sticky;
+  top: 0;
+  text-transform: uppercase;
+  font: 600 11px system-ui;
+  letter-spacing: 0.06em;
+  background: #123044;
+  color: #c7dbe9;
 }
-.row > .only {
-  display: flex;
-  justify-content: flex-end;
-}
-td small {
+td:first-child small {
   display: block;
+  margin-top: 4px;
+  color: #94b2c9;
+}
+tr:hover {
+  background: #0b2134;
 }
 td button {
-  padding: 7px 12px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #ade7ff;
 }
-
+td:nth-child(7):not(.pass) {
+  color: #ffb987;
+}
+.hint {
+  margin: 16px 0;
+}
+summary {
+  color: #a6ddf4;
+}
+code {
+  overflow-wrap: anywhere;
+}
 .scroll-hint {
   display: none;
 }
-.scroll:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-@media (max-width: 760px) {
+@media (max-width: 920px) {
   .scroll-hint {
     display: block;
+    margin-bottom: 10px;
+  }
+  .scan {
+    grid-template-columns: 100%;
+    gap: 20px;
+    padding: 18px;
+  }
+  #metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .sources {
+    gap: 5px;
+  }
+  .sources button {
+    padding: 9px 10px;
+  }
+  .row h2 {
+    width: 100%;
+  }
+  .key {
+    gap: 7px;
+  }
+  .key span:last-child {
+    margin: 0;
+  }
+  figcaption {
+    gap: 4px;
+  }
+  .big {
+    font-size: 24px;
   }
 }
 
-    .toolnav{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--edge)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}</style>
+    .toolnav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px;font:13px system-ui;color:var(--sub)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}</style>
   </head>
   <body>
     <main><nav class="toolnav"><a href="../">← All tools</a><a href="https://github.com/cmadd21mm/antscope/releases/latest/download/AntScope.html">Offline HTML</a><a href="https://github.com/cmadd21mm/antscope">GitHub ↗</a></nav>
       <header>
-        <b
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 2A10 10 0 1 0 22 12M12 7A5 5 0 1 0 17 12M12 12L21 3"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            /></svg
-          >AntScope</b
-        ><small>Read-only · USD per million tokens</small>
-      </header>
-      <h1>AntSeed text offers</h1>
-      <div class="row top">
-        <div class="row left">
+        <h1>
+          <svg
+            aria-hidden="true"
+            width="42"
+            height="42"
+            viewBox="0 0 40 40"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <circle cx="20" cy="20" r="17" />
+            <circle cx="20" cy="20" r="10" />
+            <path d="M20 0v8m0 24v8M0 20h8m24 0h8M20 20 34 6" />
+            <circle cx="20" cy="20" r="3" fill="currentColor" />
+            <circle cx="10" cy="27" r="2" fill="currentColor" /></svg
+          >AntScope
+        </h1>
+        <div class="sources">
           <button id="refresh">Read local buyer</button
-          ><button class="soft" id="open">Import JSON</button
-          ><input type="file" hidden id="file" accept=".json" /><button
-            class="soft"
+          ><button id="open">Import JSON</button
+          ><input hidden id="file" accept=".json" type="file" /><button
             id="demo"
           >
             Sample
           </button>
         </div>
-        <b id="source"></b>
+      </header>
+      <div class="scan">
+        <div class="overview">
+          <h2>AntSeed text offers</h2>
+          <b id="source"></b>
+          <div id="metrics"></div>
+        </div>
+        <figure>
+          <figcaption>
+            Trust vs. input price <span>USD / million tokens</span>
+          </figcaption>
+          <div
+            id="plot"
+            role="img"
+            aria-label="Offer prices against trust scores. Exact values in the table."
+          ></div>
+          <div class="key">
+            <span>Pass</span><span>Filtered out</span><span id="missing"></span>
+          </div>
+        </figure>
       </div>
       <section>
-        <div class="row" id="metrics"></div>
         <div class="row">
           <label class="query"
             >Filter catalog<input
@@ -404,20 +498,13 @@ td button {
           <code>curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json</code>
         </details>
       </section>
-
-      <p id="notice" role="status"></p>
+      <p role="status" id="notice"></p>
       <footer>
         Independent viewer · No inference requests or wallet access.
-        <a
-          href="https://github.com/cmadd21mm/antscope"
-          target="_blank"
-          rel="noreferrer"
-          >Source on GitHub ↗</a
-        >
-      </footer>
+        </footer>
     </main>
     <script type="module">
-      var i=e=>document.getElementById(e),l=e=>i("notice").textContent=e;async function v(e){try{await navigator.clipboard.writeText(e),l("Copied to clipboard.")}catch{l("Clipboard unavailable. Select the output or download it instead.")}}function g(e){async function r(t){if(t){l("");try{if(t.size>25*1024**2)throw Error("Choose a file under 25 MB.");await e(t)}catch(o){l(o.message)}}}i("file").onchange=t=>{r(t.target.files[0]),t.target.value=""},document.ondragover=t=>{t.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=t=>{t.preventDefault(),document.body.classList.remove("drop"),r(t.dataTransfer.files[0])}}function w(e){if(!Array.isArray(e?.data))throw Error("Expected a /v1/models catalog with a data array.");let r=[];for(let t of e.data)if(Array.isArray(t?.peers))for(let o of t.peers){if((o?.type??t.type)!=="text"||![o?.peerId,o?.serviceId].every(a=>typeof a=="string"&&a.length>0&&!/[\s@\x00-\x1f]/.test(a))||o.unitBillingModels)continue;let n=a=>Number.isFinite(a)&&a>=0?a:null,s=o.effectiveReputationScore;r.push({name:String(o.displayName||o.provider||o.peerId),id:String(o.peerId),model:String(t.id||o.serviceId),route:o.peerId+"@"+o.serviceId,health:o.health?.status||"unknown",score:Number.isFinite(s)&&s>=0&&s<=100?s:null,input:n(o.inputUsdPerMillion),output:n(o.outputUsdPerMillion),cache:n(o.cachedInputUsdPerMillion)})}return r}function p(e,r,t,o=!1){return e.health==="failing"?"Failing":o&&e.health!=="healthy"?"Unconfirmed":e.score===null?"Unscored":e.score<r?"Low trust":e.input===null||e.output===null?"No price":e.input>t?"Over cap":"Pass"}var b=[],c=0;function x(){i("rows").replaceChildren(),i("metrics").replaceChildren();let e=i("trust").valueAsNumber,r=i("max").value===""?1/0:i("max").valueAsNumber;if(!(e>=0&&e<=100&&r>=0)){l("Enter a minimum from 0 to 100 and a nonnegative cap.");return}l("");let t=b.filter(n=>[n.id,n.model,n.name,n.route].join(" ").toLowerCase().includes(i("q").value.toLowerCase())),o=t.filter(n=>p(n,e,r,i("healthy").checked)==="Pass");for(let[n,s]of[[new Set(t.map(a=>a.model)).size,"Models"],[new Set(t.map(a=>a.id)).size,"Sellers"],[t.length,"Offers"],[o.length,"Passing"]]){let a=document.createElement("div");a.innerHTML='<div class="big">'+n+"</div><small>"+s+"</small>",i("metrics").append(a)}i("only").checked&&(t=o),t.sort((n,s)=>i("sort").value==="model"?n.model.localeCompare(s.model):i("sort").value==="score"?(s.score??-1)-(n.score??-1):(n.input??1/0)-(s.input??1/0));for(let n of t.slice(0,1e3)){let s=i("rows").insertRow(),a=s.insertCell(),m=document.createElement("b"),d=document.createElement("small");m.textContent=n.model,d.textContent=n.name+" \xB7 "+n.id.slice(0,8),d.title=n.id,a.append(m,d);for(let h of[n.score?.toFixed(2),n.input,n.cache,n.output,n.health,p(n,e,r,i("healthy").checked)]){let y=s.insertCell();y.textContent=h??"\u2014",h==="Pass"&&(y.className="pass")}let u=document.createElement("button");u.className="soft",u.textContent="Copy",u.title=n.route,u.setAttribute("aria-label","Copy route "+n.route),u.onclick=()=>v(n.route),s.insertCell().append(u)}t.length||l("No matching text offers."),t.length>1e3&&l("First 1,000 matches shown. Narrow the filter to see more.")}function f(e,r){b=w(e),i("source").textContent=r,x()}i("demo").onclick=()=>{c++,f({data:["atlas-32b","spruce-mini","vale-70b"].map((e,r)=>({id:e,type:"text",peers:["Seabird","Tern"].map((t,o)=>({displayName:t,peerId:(o?"b":"a").repeat(40),serviceId:e,inputUsdPerMillion:[.8,.14,1.25,.62,.1,1.05][r+o*3],outputUsdPerMillion:[2,.5,4][r],cachedInputUsdPerMillion:o?.05:null,effectiveReputationScore:[[81,62],[76,42],[null,58]][r][o],health:{status:o&&r===2?"failing":r===1&&!o?"unknown":"healthy"}}))}))},"Sample data")};i("open").onclick=()=>i("file").click();g(async e=>{let r=++c,t;try{t=JSON.parse(await e.text())}catch{r===c&&l("Invalid JSON. The previous catalog is still shown.");return}r===c&&f(t,"Imported \xB7 "+e.name)});i("refresh").onclick=async()=>{let e=++c;l("Contacting local buyer\u2026");try{let r=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!r.ok)throw Error();let t=await r.json();e===c&&f(t,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{e===c&&l("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let e of["q","sort","only","healthy","max","trust"])i(e).oninput=x;i("demo").click();
+      var i=e=>document.getElementById(e),u=e=>i("notice").textContent=e;async function g(e){try{await navigator.clipboard.writeText(e),u("Copied to clipboard.")}catch{u("Clipboard unavailable. Select the output or download it instead.")}}function v(e){async function r(t){if(t){u("");try{if(t.size>25*1024**2)throw Error("Choose a file under 25 MB.");await e(t)}catch(o){u(o.message)}}}i("file").onchange=t=>{r(t.target.files[0]),t.target.value=""},document.ondragover=t=>{t.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=t=>{t.preventDefault(),document.body.classList.remove("drop"),r(t.dataTransfer.files[0])}}function x(e){if(!Array.isArray(e?.data))throw Error("Expected a /v1/models catalog with a data array.");let r=[];for(let t of e.data)if(Array.isArray(t?.peers))for(let o of t.peers){if((o?.type??t.type)!=="text"||![o?.peerId,o?.serviceId].every(s=>typeof s=="string"&&s.length>0&&!/[\s@\x00-\x1f]/.test(s))||o.unitBillingModels)continue;let n=s=>Number.isFinite(s)&&s>=0?s:null,l=o.effectiveReputationScore;r.push({name:String(o.displayName||o.provider||o.peerId),id:String(o.peerId),model:String(t.id||o.serviceId),route:o.peerId+"@"+o.serviceId,health:o.health?.status||"unknown",score:Number.isFinite(l)&&l>=0&&l<=100?l:null,input:n(o.inputUsdPerMillion),output:n(o.outputUsdPerMillion),cache:n(o.cachedInputUsdPerMillion)})}return r}function h(e,r,t,o=!1){return e.health==="failing"?"Failing":o&&e.health!=="healthy"?"Unconfirmed":e.score===null?"Unscored":e.score<r?"Low trust":e.input===null||e.output===null?"No price":e.input>t?"Over cap":"Pass"}var b=[],p=0;function C(e,r,t){let o=i("plot"),n=e.filter(a=>a.score!==null&&a.input!==null),l=n.reduce((a,c)=>Math.max(a,c.input),0)||1,s=document.createDocumentFragment();function m(a,c,f){let d=document.createElement(a);return d.style.left=c,d.style.bottom=f,s.append(d),d}for(let a of[0,50,100])m("span","-18px",a+"%").textContent=a;for(let a of[0,.5,1])m("span",a*100+"%","-14px").textContent="$"+Number((l*a).toPrecision(3));for(let a of n){let c=m("i",a.input/l*100+"%",a.score+"%");c.className=h(a,r,t,i("healthy").checked)==="Pass"?"pass":"",c.title=a.model+" \xB7 "+a.name+" \xB7 Trust "+a.score+" \xB7 $"+a.input+"/M"}o.replaceChildren(s),i("missing").textContent=e.length!==n.length?e.length-n.length+" missing price or trust":""}function w(){i("rows").replaceChildren(),i("metrics").replaceChildren(),i("plot").replaceChildren(),i("missing").textContent="";let e=i("trust").valueAsNumber,r=i("max").value===""?1/0:i("max").valueAsNumber;if(!(e>=0&&e<=100&&r>=0)){u("Enter a minimum from 0 to 100 and a nonnegative cap.");return}u("");let t=b.filter(n=>[n.id,n.model,n.name,n.route].join(" ").toLowerCase().includes(i("q").value.toLowerCase())),o=t.filter(n=>h(n,e,r,i("healthy").checked)==="Pass");for(let[n,l]of[[new Set(t.map(s=>s.model)).size,"Models"],[new Set(t.map(s=>s.id)).size,"Sellers"],[t.length,"Offers"],[o.length,"Passing"]]){let s=document.createElement("div");s.innerHTML='<div class="big">'+n+"</div><small>"+l+"</small>",i("metrics").append(s)}i("only").checked&&(t=o),t.sort((n,l)=>i("sort").value==="model"?n.model.localeCompare(l.model):i("sort").value==="score"?(l.score??-1)-(n.score??-1):(n.input??1/0)-(l.input??1/0)),C(t.slice(0,1e3),e,r);for(let n of t.slice(0,1e3)){let l=i("rows").insertRow(),s=l.insertCell(),m=document.createElement("b"),a=document.createElement("small");m.textContent=n.model,a.textContent=n.name+" \xB7 "+n.id.slice(0,8),a.title=n.id,s.append(m,a);for(let f of[n.score?.toFixed(2),n.input,n.cache,n.output,n.health,h(n,e,r,i("healthy").checked)]){let d=l.insertCell();d.textContent=f??"\u2014",f==="Pass"&&(d.className="pass")}let c=document.createElement("button");c.className="soft",c.textContent="Copy",c.title=n.route,c.setAttribute("aria-label","Copy route "+n.route),c.onclick=()=>g(n.route),l.insertCell().append(c)}t.length||u("No matching text offers."),t.length>1e3&&u("First 1,000 matches shown. Narrow the filter to see more.")}function y(e,r){b=x(e),i("source").textContent=r,w()}i("demo").onclick=()=>{p++,y({data:["atlas-32b","spruce-mini","vale-70b"].map((e,r)=>({id:e,type:"text",peers:["Seabird","Tern"].map((t,o)=>({displayName:t,peerId:(o?"b":"a").repeat(40),serviceId:e,inputUsdPerMillion:[.8,.14,1.25,.62,.1,1.05][r+o*3],outputUsdPerMillion:[2,.5,4][r],cachedInputUsdPerMillion:o?.05:null,effectiveReputationScore:[[81,62],[76,42],[null,58]][r][o],health:{status:o&&r===2?"failing":r===1&&!o?"unknown":"healthy"}}))}))},"Sample data")};i("open").onclick=()=>i("file").click();v(async e=>{let r=++p,t;try{t=JSON.parse(await e.text())}catch{r===p&&u("Invalid JSON. The previous catalog is still shown.");return}r===p&&y(t,"Imported \xB7 "+e.name)});i("refresh").onclick=async()=>{let e=++p;u("Contacting local buyer\u2026");try{let r=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!r.ok)throw Error();let t=await r.json();e===p&&y(t,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{e===p&&u("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let e of["q","sort","only","healthy","max","trust"])i(e).oninput=w;i("demo").click();
 
     </script>
   </body>

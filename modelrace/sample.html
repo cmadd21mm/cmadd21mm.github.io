@@ -1,16 +1,209 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>ModelRace · Comparison</title><style>
-*{box-sizing:border-box}body{background:#f5f4ee;color:#21241f;margin:0;font:16px/1.55 system-ui}main{max-width:1450px;margin:auto;padding:5vw}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{font-size:21px;font-weight:720;letter-spacing:-.04em}small{font:12px ui-monospace,monospace;color:#565951;letter-spacing:0}
-h1{font:normal clamp(36px,5vw,60px)/1.1 Georgia,serif;letter-spacing:-.055em;margin:40px 0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:18px}
-article{background:#fff;border-radius:12px;padding:25px;box-shadow:0 8px 30px #282b1d08;min-width:0;overflow-wrap:anywhere}h2{margin:0;font-size:22px;letter-spacing:-.035em}strong{font-size:34px;letter-spacing:-.05em}aside{margin:22px 0 12px}mark{background:#deee97;padding:5px 11px;border-radius:20px;font-size:12px}pre{font:16px/1.75 system-ui;white-space:pre-wrap;border-top:1px solid #2221;padding-top:20px}footer{margin:26px 0;color:#4c514b;font-size:14px}
-</style></head><body><main><header>⚑ ModelRace<small>OFFLINE EXAMPLE · FICTIONAL DATA</small></header>
-<h1>2 of 3 endpoints returned text</h1>
-<p>Sample prompt · Explain a solar eclipse to a ten-year-old.</p>
-<div class="grid"><article><div class="row"><h2>Local A</h2><mark>Fastest</mark></div><small>demo / short</small>
-<aside class="row"><strong>0.81 s</strong><b>$0.000000</b></aside><small>12 output tokens · stop</small><pre>The Moon blocks our view of the Sun.</pre></article><article><div class="row"><h2>Remote B</h2></div><small>demo / long</small>
-<aside class="row"><strong>1.24 s</strong><b>Unpriced</b></aside><small>35 output tokens · stop</small><pre>The Moon passes between Earth and the Sun. If you stand inside the Moon's shadow, the Sun seems to go dark for a little while.</pre></article><article><div class="row"><h2>Remote C</h2></div><small>demo / busy</small>
-<p><b>HTTP 429</b></p><p>No text returned. Billing status unknown.</p></article></div>
-<footer>Time to complete response · One concurrent request per model · Estimated text costs from configured rates. Keep this report private if answers contain sensitive information.</footer></main></body></html>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <title>ModelRace · Timing report</title><style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f6f3;
+  color: #131415;
+  font: 16px/1.45 system-ui;
+}
+main {
+  max-width: 1520px;
+  margin: auto;
+  padding: 3vw 5vw;
+}
+header,
+.summary,
+.result > div:first-child,
+h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header,
+.summary {
+  justify-content: space-between;
+}
+h1,
+h2,
+p,
+pre {
+  margin: 0;
+}
+h1 {
+  font: italic 900 clamp(32px, 4.8vw, 70px)/1.1 system-ui;
+  letter-spacing: -0.05em;
+}
+h1 i {
+  width: 0.87em;
+  height: 0.66em;
+  background: repeating-linear-gradient(
+    90deg,
+    #f4431d 0 0.22em,
+    transparent 0.22em 0.31em
+  );
+  transform: skew(-24deg);
+  margin-left: 0.16em;
+}
+header span,
+.head,
+mark {
+  font:
+    bold 12px/1.5 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+header:after {
+  content: "";
+  width: 100%;
+  height: 13px;
+  background: repeating-conic-gradient(#1b1d20 0% 25%, transparent 0% 50%) 0
+    0/13px 13px;
+}
+.summary {
+  margin: 30px 0;
+}
+.summary b {
+  font-size: clamp(20px, 2.3vw, 34px);
+  letter-spacing: -0.05em;
+}
+.summary p {
+  font-style: italic;
+}
+.head,
+article {
+  display: grid;
+  grid-template-columns: 6% 17% 28% minmax(0, 1fr);
+  gap: 2.5%;
+  padding: 24px 20px;
+  align-items: start;
+}
+.head {
+  padding-block: 11px;
+  background: #171819;
+  color: white;
+}
+article {
+  border-bottom: 1px solid #bdbfbd;
+  background: white;
+  overflow-wrap: anywhere;
+}
+.position {
+  font: italic 850 34px/1 system-ui;
+  letter-spacing: -0.05em;
+  color: #ce3411;
+}
+h2 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+}
+small,
+footer {
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+  color: #535654;
+}
+small {
+  display: block;
+  margin-top: 7px;
+}
+strong {
+  font: italic 800 25px/1.3 system-ui;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+mark {
+  background: #d3fa69;
+  color: #172011;
+  padding: 2px 7px;
+}
+.track {
+  height: 11px;
+  margin: 12px 0;
+  background: #e6e6e3;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #fb4c21;
+}
+pre {
+  font: 16px/1.55 system-ui;
+  white-space: pre-wrap;
+}
+.failed {
+  background: repeating-linear-gradient(
+    120deg,
+    #18191705 0 1px,
+    transparent 1px 6px
+  );
+}
+.failed strong {
+  color: #ac3015;
+}
+.failure {
+  font-size: 14px;
+}
+footer {
+  margin: 25px 0;
+}
+@media (max-width: 810px) {
+  main {
+    padding: 22px 4vw;
+  }
+  .head {
+    display: none;
+  }
+  article {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 14px;
+    padding: 20px 14px;
+    border-top: 3px solid;
+  }
+  .position {
+    font-size: 27px;
+  }
+  .result,
+  .answer {
+    grid-column: 2;
+  }
+  .summary {
+    margin: 22px 0;
+  }
+}
+@media print {
+  article {
+    break-inside: avoid;
+  }
+  .head {
+    color: black;
+  }
+  .track {
+    print-color-adjust: exact;
+  }
+}
+</style></head><body><main>
+  <header><h1><i aria-hidden="true"></i>ModelRace</h1><span>Offline example · Fictional data</span></header>
+  <div class="summary"><b>2 of 3 endpoints returned text</b>
+  <p>Explain a solar eclipse to a ten-year-old.</p></div>
+  <section aria-label="Results in configuration order">
+  <div class="head"><span>No.</span><span>Endpoint</span><span>Full response time</span><span>Response &amp; cost</span></div>
+  <article class="">
+   <span class="position">01</span>
+   <div class="entry"><h2>Local A</h2><small>demo / short</small></div>
+   <div class="result"><div><strong>0.81 s</strong><mark>Fastest</mark></div><div class="track"><i style="width:65.3225806451613%"></i></div><small>12 output tokens · stop</small></div>
+   <div class="answer"><pre>The Moon blocks our view of the Sun.</pre><small>Estimated cost · $0.000000</small></div></article><article class="">
+   <span class="position">02</span>
+   <div class="entry"><h2>Remote B</h2><small>demo / long</small></div>
+   <div class="result"><div><strong>1.24 s</strong></div><div class="track"><i style="width:100%"></i></div><small>35 output tokens · stop</small></div>
+   <div class="answer"><pre>The Moon passes between Earth and the Sun. If you stand inside the Moon's shadow, the Sun seems to go dark for a little while.</pre><small>Estimated cost · Unpriced</small></div></article><article class="failed">
+   <span class="position">03</span>
+   <div class="entry"><h2>Remote C</h2><small>demo / busy</small></div>
+   <div class="result"><div><strong>HTTP 429</strong></div><p class='failure'>No text returned. Billing status unknown.</p></div>
+   <div class="answer"><small>Response unavailable</small></div></article></section>
+  <footer>One concurrent request per endpoint. Bars compare elapsed time against the longest completed response. Costs use configured token rates. Keep private if answers contain sensitive information.</footer></main></body></html>

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const navStyle =
-  ".toolnav{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--edge)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}";
+  ".toolnav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px;font:13px system-ui;color:var(--sub)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}";
 for (const name of [
   "AntScope",
   "BaseBooks",
@@ -34,6 +34,7 @@ for (const name of [
   const html = build
     .replace(/<title>[\s\S]*?(?=<style>)/, () => metadata)
     .replace("</style>", navStyle + "</style>")
-    .replace("<main>", "<main>" + nav);
+    .replace("<main>", "<main>" + nav)
+    .replace(/(<footer>[^<]*)<a[\s\S]*?<\/footer>/, "$1</footer>");
   writeFileSync(new URL(file, import.meta.url), html);
 }

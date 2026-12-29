@@ -1,0 +1,157 @@
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+pre {
+  margin: 0;
+}
+body {
+  font: 17px/1.55 system-ui;
+}
+main {
+  margin: auto;
+  width: min(1120px, 90%);
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+nav,
+footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 28px 0;
+  gap: 12px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+nav a,
+footer a {
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+img {
+  width: 100%;
+  display: block;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.6 ui-monospace,
+    monospace;
+  padding: 20px;
+}
+h2 {
+  font-size: 18px;
+  margin: 28px 0 10px;
+}
+h1 {
+  line-height: 1.1;
+  margin-bottom: 16px;
+  letter-spacing: -0.05em;
+}
+.button {
+  display: inline-block;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 13px 22px;
+  margin: 22px 0;
+}
+p + .button + p {
+  font-size: 14px;
+}
+.detail > * {
+  min-width: 0;
+}
+body {
+  background: #f6f6f3;
+  color: #181819;
+}
+.detail {
+  padding: 36px 0;
+}
+.detail > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 16px 8%;
+  margin-bottom: 34px;
+}
+h1 {
+  font: italic 900 clamp(44px, 6vw, 90px)/1.1 system-ui;
+  letter-spacing: -0.05em;
+  grid-column: 1/-1;
+  padding-bottom: 20px;
+  background: repeating-conic-gradient(#171819 0% 25%, transparent 0% 50%)
+    bottom left/12px 12px repeat-x;
+}
+h1:before {
+  content: "";
+  display: inline-block;
+  background: repeating-linear-gradient(
+    90deg,
+    #f4431d 0 0.22em,
+    transparent 0.22em 0.31em
+  );
+  width: 0.87em;
+  height: 0.66em;
+  transform: skew(-24deg);
+  margin: 0 0.15em;
+}
+h2 {
+  grid-area: 2/2;
+  margin: 0;
+  align-self: end;
+}
+.button {
+  justify-self: start;
+  margin: 0;
+  background: #171819;
+  color: white;
+  border-left: 8px solid #fb4c21;
+}
+.detail p:last-of-type {
+  grid-column: 1;
+}
+pre {
+  background: #191919;
+  color: white;
+  grid-area: 3/2/5/3;
+}
+.detail img {
+  box-shadow: 0 2px 25px #201d140d;
+  border-top: 4px solid #fa4622;
+}
+@media (max-width: 800px) {
+  .detail {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 25px 0;
+  }
+  .detail > div {
+    display: block;
+  }
+  .detail img {
+    max-width: 100%;
+    order: 0;
+  }
+  .button {
+    margin: 18px 0;
+  }
+  h2 {
+    margin: 20px 0 10px;
+  }
+  body {
+    font-size: 16px;
+  }
+  pre {
+    font-size: 13px;
+  }
+}

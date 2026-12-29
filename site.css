@@ -451,3 +451,27 @@ h1 em {
   letter-spacing: -0.053em;
   margin-left: 0.055em;
 }
+
+article:has(.cover) {
+  overflow: hidden;
+}
+.cover {
+  align-self: center;
+  width: calc(100% + 60px);
+  margin: -28px -30px 22px;
+  display: block;
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 760px) {
+  article:has(.cover) {
+    padding: 20px;
+  }
+  .cover {
+    width: calc(100% + 40px);
+    margin: -20px -20px 18px;
+  }
+}
