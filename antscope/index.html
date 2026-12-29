@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src http://127.0.0.1:8377; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src https://antscan.co http://127.0.0.1:8377; base-uri 'none'; form-action 'none'"
     />
     <title>AntScope · Inspect an AntSeed buyer catalog</title><meta name="description" content="Compare seller trust, reported health and text prices. Filter a snapshot and copy an exact routing ID."><link rel="canonical" href="https://cmadd21mm.github.io/antscope/">
  <meta property="og:type" content="website"><meta property="og:title" content="AntScope · Inspect an AntSeed buyer catalog"><meta property="og:description" content="Compare seller trust, reported health and text prices. Filter a snapshot and copy an exact routing ID."><meta property="og:url" content="https://cmadd21mm.github.io/antscope/">
@@ -318,7 +318,7 @@ td button {
   font-size: 12px;
   color: #ade7ff;
 }
-td:nth-child(7):not(.pass) {
+td:nth-child(8):not(.pass) {
   color: #ffb987;
 }
 .hint {
@@ -416,6 +416,43 @@ tr.highlight {
   overflow-wrap: anywhere;
 }
 
+.cost {
+  padding: 14px;
+  background: #123044;
+  border-radius: 8px;
+}
+.cost label {
+  flex: 1 1 106px;
+  min-width: 0;
+}
+.cost input {
+  width: 100%;
+}
+#provenance {
+  padding: 8px 0 16px;
+  font-size: 13px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.seller {
+  display: block;
+  background: none;
+  color: var(--focus);
+  font-size: 12px;
+  padding: 4px 0;
+}
+.sources {
+  flex-wrap: wrap;
+}
+#cheapest {
+  flex: 1 1 160px;
+}
+td:first-child {
+  max-width: 310px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
     .toolnav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px;font:13px system-ui;color:var(--sub)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}</style>
   </head>
   <body>
@@ -439,7 +476,8 @@ tr.highlight {
           >AntScope
         </h1>
         <div class="sources">
-          <button id="refresh">Read local buyer</button
+          <button id="public">Read public market</button
+          ><button id="refresh">Read local buyer</button
           ><button id="open">Import JSON</button
           ><input hidden id="file" accept=".json" type="file" /><button
             id="demo"
@@ -448,6 +486,7 @@ tr.highlight {
           </button>
         </div>
       </header>
+      <p id="provenance" role="status"></p>
       <div class="scan">
         <div class="overview">
           <h2>AntSeed text offers</h2>
@@ -456,7 +495,8 @@ tr.highlight {
         </div>
         <figure>
           <figcaption>
-            Trust vs. input price <span>USD / million tokens</span>
+            <b id="axis">Buyer trust</b> vs. input price
+            <span>USD / million tokens</span>
           </figcaption>
           <div
             id="plot"
@@ -471,6 +511,28 @@ tr.highlight {
         </figure>
       </div>
       <section>
+        <div class="history cost">
+          <strong>Request estimate</strong
+          ><label
+            >Input tokens<input
+              id="inTokens"
+              value="8000"
+              type="number"
+              min="0" /></label
+          ><label
+            >Of which cached<input
+              id="cached"
+              value="0"
+              type="number"
+              min="0" /></label
+          ><label
+            >Output tokens<input
+              id="outTokens"
+              value="500"
+              type="number"
+              min="0" /></label
+          ><small id="cheapest"></small>
+        </div>
         <div class="history">
           <button id="pin">Pin current as baseline</button
           ><button class="soft" id="baseOpen">Open baseline</button>
@@ -499,7 +561,7 @@ tr.highlight {
               placeholder="Model, peer or provider…"
               type="search" /></label
           ><label
-            >Minimum trust<input
+            >Minimum score<input
               type="number"
               min="0"
               max="100"
@@ -514,7 +576,8 @@ tr.highlight {
               placeholder="Unlimited" /></label
           ><label
             >Sort by<select id="sort">
-              <option value="score">Highest trust</option>
+              <option value="cost">Lowest request cost</option>
+              <option value="score" selected>Highest score</option>
               <option value="price">Lowest input</option>
               <option value="model">Model</option>
             </select></label
@@ -542,13 +605,14 @@ tr.highlight {
             <thead>
               <tr>
                 <th>Model / seller</th>
-                <th>Trust</th>
+                <th id="scoreHead">Trust</th>
+                <th>Request USD</th>
                 <th>Input $/M</th>
                 <th>Cached</th>
                 <th>Output</th>
                 <th>Health</th>
                 <th>Screen</th>
-                <th>Routing ID</th>
+                <th id="routeHead">Routing ID</th>
               </tr>
             </thead>
             <tbody id="rows"></tbody>
@@ -567,6 +631,35 @@ tr.highlight {
           </p>
           <code>curl -fsS http://127.0.0.1:8377/v1/models -o catalog.json</code>
         </details>
+        <details>
+          <summary>GitHub portfolio score calculator</summary>
+          <p>
+            Enter stars for original public projects at least three months old,
+            excluding forks, proof and archived repositories. Use only verified
+            account history. This models the raw portfolio terms, not final
+            buyer trust.
+          </p>
+          <div class="history cost">
+            <label
+              >Stars per eligible repo<input
+                id="stars"
+                value="5,5,5,5,5,5,5,5" /></label
+            ><label
+              >Oldest eligible age in years<input
+                type="number"
+                id="years"
+                value="0.25"
+                step="0.01"
+                min="0" /></label
+            ><output id="evidence"></output>
+          </div>
+          <a
+            href="https://antseed.com/docs/reputation/"
+            rel="noreferrer"
+            target="_blank"
+            >Scoring rules ↗</a
+          >
+        </details>
       </section>
       <p role="status" id="notice"></p>
       <footer>
@@ -574,7 +667,7 @@ tr.highlight {
         </footer>
     </main>
     <script type="module">
-      var n=t=>document.getElementById(t),u=t=>n("notice").textContent=t;async function E(t){try{await navigator.clipboard.writeText(t),u("Copied to clipboard.")}catch{u("Clipboard unavailable. Select the output or download it instead.")}}function L(t){async function l(a){if(a){u("");try{if(a.size>25*1024**2)throw Error("Choose a file under 25 MB.");await t(a)}catch(r){u(r.message)}}}n("file").onchange=a=>{l(a.target.files[0]),a.target.value=""},document.ondragover=a=>{a.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=a=>{a.preventDefault(),document.body.classList.remove("drop"),l(a.dataTransfer.files[0])}}function M(t){if(!Array.isArray(t?.data))throw Error("Expected a /v1/models catalog with a data array.");let l=[];for(let a of t.data)if(Array.isArray(a?.peers))for(let r of a.peers){if((r?.type??a.type)!=="text"||![r?.peerId,r?.serviceId].every(e=>typeof e=="string"&&e.length>0&&!/[\s@\x00-\x1f]/.test(e))||r.unitBillingModels)continue;let s=e=>Number.isFinite(e)&&e>=0?e:null,d=r.effectiveReputationScore;l.push({name:String(r.displayName||r.provider||r.peerId),id:String(r.peerId),model:String(a.id||r.serviceId),route:r.peerId+"@"+r.serviceId,health:typeof r.health?.status=="string"&&r.health.status||"unknown",score:Number.isFinite(d)&&d>=0&&d<=100?d:null,input:s(r.inputUsdPerMillion),output:s(r.outputUsdPerMillion),cache:s(r.cachedInputUsdPerMillion)})}return l}function x(t,l,a,r=!1){return t.health==="failing"?"Failing":r&&t.health!=="healthy"?"Unconfirmed":t.score===null?"Unscored":t.score<l?"Low trust":t.input===null||t.output===null?"No price":t.input>a?"Over cap":"Matches filters"}function A(t,l){let a=e=>{let o=new Map(e.map(i=>[i.route,i]));if(o.size!==e.length)throw Error("Duplicate routing ID. Comparison would be ambiguous.");return o},r=a(t),s=a(l),d=[];for(let e of new Set([...r.keys(),...s.keys()])){let o=r.get(e),i=s.get(e),c=o&&i?["input","cache","output","health","score","model","name"].filter(b=>o[b]!==i[b]):[],p=o?i?c.some(b=>["input","cache","output"].includes(b))?"Repriced":c.length?"Updated":null:"Removed":"Added";p&&d.push({route:e,status:p,fields:c,before:o,after:i})}return d}function D(t,l){return{observedAt:l,data:t.map(a=>({type:"text",id:a.model,peers:[{peerId:a.id,serviceId:a.route.split("@")[1],displayName:a.name,health:{status:a.health},effectiveReputationScore:a.score,inputUsdPerMillion:a.input,outputUsdPerMillion:a.output,cachedInputUsdPerMillion:a.cache}]}))}}var N={data:[{id:"atlas-32b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"atlas-32b",inputUsdPerMillion:.8,outputUsdPerMillion:2,cachedInputUsdPerMillion:null,effectiveReputationScore:81,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"atlas-32b",inputUsdPerMillion:.62,outputUsdPerMillion:2,cachedInputUsdPerMillion:.05,effectiveReputationScore:62,health:{status:"healthy"}}]},{id:"spruce-mini",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"spruce-mini",inputUsdPerMillion:.14,outputUsdPerMillion:.5,cachedInputUsdPerMillion:null,effectiveReputationScore:76,health:{status:"unknown"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"spruce-mini",inputUsdPerMillion:.1,outputUsdPerMillion:.5,cachedInputUsdPerMillion:.05,effectiveReputationScore:42,health:{status:"healthy"}}]},{id:"vale-70b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"vale-70b",inputUsdPerMillion:1.25,outputUsdPerMillion:4,cachedInputUsdPerMillion:null,effectiveReputationScore:null,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"vale-70b",inputUsdPerMillion:1.05,outputUsdPerMillion:4,cachedInputUsdPerMillion:.05,effectiveReputationScore:58,health:{status:"failing"}}]}]};var T={data:[{id:"atlas-32b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"atlas-32b",inputUsdPerMillion:.6,outputUsdPerMillion:2,cachedInputUsdPerMillion:null,effectiveReputationScore:81,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"atlas-32b",inputUsdPerMillion:.62,outputUsdPerMillion:2,cachedInputUsdPerMillion:.02,effectiveReputationScore:62,health:{status:"healthy"}}]},{id:"spruce-mini",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"spruce-mini",inputUsdPerMillion:.14,outputUsdPerMillion:.5,cachedInputUsdPerMillion:null,effectiveReputationScore:77,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"spruce-mini",inputUsdPerMillion:.1,outputUsdPerMillion:.5,cachedInputUsdPerMillion:.05,effectiveReputationScore:42,health:{status:"healthy"}}]},{id:"vale-70b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"vale-70b",inputUsdPerMillion:1.25,outputUsdPerMillion:4,cachedInputUsdPerMillion:null,effectiveReputationScore:null,health:{status:"healthy"}}]},{id:"vale-v2",type:"text",peers:[{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"vale-v2",inputUsdPerMillion:1.05,outputUsdPerMillion:4,cachedInputUsdPerMillion:.05,effectiveReputationScore:58,health:{status:"healthy"}}]}]};var h=null,I,v=[],k="",U=0,g=new Map;function w(t){let{dot:l,row:a}=g.get(t);document.querySelectorAll(".highlight").forEach(r=>r.classList.remove("highlight")),l?.classList.add("highlight"),a.classList.add("highlight"),n("inspect").textContent=t.model+" \xB7 "+t.name+" \xB7 trust "+(t.score??"\u2014")+" \xB7 input "+(t.input??"\u2014")+" \xB7 "+t.health}var y=[],f=0;function B(t,l,a){let r=n("plot"),s=t.filter(i=>i.score!==null&&i.input!==null),d=s.reduce((i,c)=>Math.max(i,c.input),0)||1,e=document.createDocumentFragment();function o(i,c,p){let b=document.createElement(i);return b.style.left=c,b.style.bottom=p,e.append(b),b}for(let i of[0,50,100])o("span","-18px",i+"%").textContent=i;for(let i of[0,.5,1])o("span",i*100+"%","-14px").textContent="$"+Number((d*i).toPrecision(3));for(let i of s){let c=o("button",i.input/d*100+"%",i.score+"%");c.className=x(i,l,a,n("healthy").checked)==="Matches filters"?"pass":"",c.title=i.model+" \xB7 "+i.name+" \xB7 Trust "+i.score+" \xB7 $"+i.input+"/M",c.setAttribute("aria-label",c.title),g.set(i,{dot:c}),c.onfocus=c.onpointerenter=()=>w(i),c.onclick=()=>{w(i),g.get(i).row.focus()}}r.replaceChildren(e),n("missing").textContent=t.length!==s.length?t.length-s.length+" missing price or trust":""}function P(){g.clear(),n("inspect").textContent="Focus a point or row to inspect an offer.",n("ledger").replaceChildren(),n("diff").hidden=!h,n("changed").disabled=!h,n("saveDiff").disabled=!h,n("clearBase").disabled=!h;try{v=h?A(h,y):[]}catch(e){v=[],n("summary").textContent=e.message,n("saveDiff").disabled=!0,n("changed").checked=!1,n("changed").disabled=!0}let t=e=>[e.id,e.model,e.name,e.route].join(" ").toLowerCase().includes(n("q").value.toLowerCase()),l=new Map(v.map(e=>[e.route,e.status]));if(h&&!n("saveDiff").disabled){let e=v.filter(o=>t(o.after||o.before)||o.before&&t(o.before));n("summary").textContent="From "+k+" \xB7 "+["Added","Removed","Repriced","Updated"].map(o=>e.filter(i=>i.status===o).length+" "+o.toLowerCase()).join(" \xB7 ");for(let o of e.slice(0,1e3)){let i=o.after||o.before,c=document.createElement("div"),p=o.fields.map(b=>b+" "+(o.before[b]??"\u2014")+" \u2192 "+(o.after[b]??"\u2014")).join(" \xB7 ");c.textContent=o.status+" \xB7 "+i.name+" \xB7 "+o.route+(p?" \xB7 "+p:""),n("ledger").append(c)}e.length>1e3&&n("ledger").append("Showing 1,000 changes. Export JSON for all.")}n("rows").replaceChildren(),n("metrics").replaceChildren(),n("plot").replaceChildren(),n("missing").textContent="";let a=n("trust").valueAsNumber,r=n("max").value===""?1/0:n("max").valueAsNumber;if(!(a>=0&&a<=100&&r>=0)){u("Enter a minimum from 0 to 100 and a nonnegative cap.");return}u("");let s=y.filter(e=>t(e)&&(!n("changed").checked||l.has(e.route))),d=s.filter(e=>x(e,a,r,n("healthy").checked)==="Matches filters");for(let[e,o]of[[new Set(s.map(i=>i.model)).size,"Models"],[new Set(s.map(i=>i.id)).size,"Sellers"],[s.length,"Offers"],[d.length,"Matching"]]){let i=document.createElement("div");i.innerHTML='<div class="big">'+e+"</div><small>"+o+"</small>",n("metrics").append(i)}n("only").checked&&(s=d),s.sort((e,o)=>n("sort").value==="model"?e.model.localeCompare(o.model):n("sort").value==="score"?(o.score??-1)-(e.score??-1):(e.input??1/0)-(o.input??1/0)),B(s.slice(0,1e3),a,r);for(let e of s.slice(0,1e3)){let o=n("rows").insertRow(),i=o.insertCell(),c=document.createElement("b"),p=document.createElement("small");if(c.textContent=e.model,p.textContent=e.name+" \xB7 "+e.id.slice(0,8),p.title=e.id,i.append(c,p),l.has(e.route)){let m=document.createElement("small");m.className="pass",m.textContent=l.get(e.route),i.append(m)}o.tabIndex=0,g.set(e,{...g.get(e),row:o}),o.onpointerenter=()=>w(e),o.addEventListener("focusin",()=>w(e));for(let m of[e.score?.toFixed(2),e.input,e.cache,e.output,e.health,x(e,a,r,n("healthy").checked)]){let R=o.insertCell();R.textContent=m??"\u2014",m==="Matches filters"&&(R.className="pass")}let b=document.createElement("button");b.className="soft",b.textContent="Copy",b.title=e.route,b.setAttribute("aria-label","Copy route "+e.route),b.onclick=()=>E(e.route),o.insertCell().append(b)}s.length||u("No matching text offers."),s.length>1e3&&u("First 1,000 matches shown. Narrow the filter to see more.")}function S(t,l){y=M(t),I=typeof t.observedAt=="string"&&Number.isFinite(Date.parse(t.observedAt))?new Date(t.observedAt).toISOString():new Date().toISOString(),n("source").textContent=l,P()}n("demo").onclick=()=>{f++,S(N,"Sample data")};n("open").onclick=()=>n("file").click();L(async t=>{let l=++f,a;try{a=JSON.parse(await t.text())}catch{l===f&&u("Invalid JSON. The previous catalog is still shown.");return}l===f&&S(a,"Imported \xB7 "+t.name)});n("refresh").onclick=async()=>{let t=++f;u("Contacting local buyer\u2026");try{let l=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!l.ok)throw Error();let a=await l.json();t===f&&S(a,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{t===f&&u("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let t of["q","sort","only","healthy","max","trust"])n(t).oninput=P;function C(t,l){U++,h=t,k=l,n("changed").checked=!1,P()}n("pin").onclick=()=>C(y,n("source").textContent+" \xB7 "+I);n("clearBase").onclick=()=>C(null,"");n("changed").oninput=P;n("pair").onclick=()=>{f++,n("q").value="",C(M(N),"Earlier sample"),S(T,"Later sample")};n("baseOpen").onclick=()=>n("baseFile").click();n("baseFile").onchange=async t=>{let l=++U,a=t.target.files[0];if(t.target.value="",!!a)try{if(a.size>25*1024**2)throw Error();let r=JSON.parse(await a.text());l===U&&C(M(r),a.name)}catch{l===U&&u("Choose a valid baseline catalog under 25 MB.")}};function O(t,l){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(t,null,2)],{type:"application/json"})),a.download="antscope-"+l+"-"+I.replaceAll(":","-")+".json",a.click(),setTimeout(()=>URL.revokeObjectURL(a.href),3e4)}n("saveCurrent").onclick=()=>O(D(y,I),"catalog");n("saveDiff").onclick=()=>O({baseline:k,observed:I,changes:v},"changes");n("demo").click();
+      var n=e=>document.getElementById(e),p=e=>n("notice").textContent=e;async function E(e){try{await navigator.clipboard.writeText(e),p("Copied to clipboard.")}catch{p("Clipboard unavailable. Select the output or download it instead.")}}function O(e){async function r(t){if(t){p("");try{if(t.size>25*1024**2)throw Error("Choose a file under 25 MB.");await e(t)}catch(o){p(o.message)}}}n("file").onchange=t=>{r(t.target.files[0]),t.target.value=""},document.ondragover=t=>{t.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=t=>{t.preventDefault(),document.body.classList.remove("drop"),r(t.dataTransfer.files[0])}}function H(e){if(!Array.isArray(e?.offerings)||!e.offerings.length)throw Error("Missing Antscan offerings");let r=e.offerings.length>=5e3||e.totals?.activeOfferings>e.offerings.length,t=[];for(let o of e.offerings){if(!Array.isArray(o?.protocols))throw Error("Incomplete public catalog");if(o.hasPricedUnits||!o.protocols.some(c=>["openai-chat-completions","anthropic-messages","openai-responses"].includes(c)))continue;if(![o.peerId,o.provider,o.service].every(c=>typeof c=="string"&&c.length&&!/[\s@\x00-\x1f]/.test(c)))throw Error("Invalid public offer ID");let s=c=>Number.isFinite(c)&&c>=0?c:null;t.push({id:o.peerId,provider:o.provider,name:String(o.sellerName||o.peerId),model:o.service,route:o.peerId+"@"+o.service+"@"+o.provider,market:!0,protocols:o.protocols.filter(c=>typeof c=="string"),capped:r,score:o.sellerOnChainReputationScore<=100?s(o.sellerOnChainReputationScore):null,input:s(o.inputUsdPerMillion),cache:s(o.cachedInputUsdPerMillion),output:s(o.outputUsdPerMillion),health:"unknown",seen:s(o.lastSeenAtMs)})}if(!t.length)throw Error("No comparable public text offers");return t}function D(e,r,t,o){if(![r,t,o].every(s=>Number.isSafeInteger(s)&&s>=0&&s<=1e9)||t>r)throw Error("Use whole token counts up to one billion. Cached input cannot exceed total input.");return r>t&&e.input==null||t&&e.cache==null||o&&e.output==null?null:((r-t)*e.input+t*e.cache+o*e.output)/1e6}function B(e,r){if(!e.every(o=>Number.isSafeInteger(o)&&o>=0)||!Number.isFinite(r)||r<0)throw Error("Check stars and age.");let t=r>=.25?e.filter(o=>o>=5):[];return{stars:Math.min(40,t.reduce((o,s)=>o+Math.log2(1+Math.min(s,500)),0)),breadth:Math.min(20,2.5*t.length),age:t.length?Math.min(10,10*r/3):0}}function S(e){if(e?.offerings)return H(e);if(!Array.isArray(e?.data))throw Error("Expected a /v1/models catalog with a data array.");if(!e.data.length||e.has_more||e.truncated)throw Error("Incomplete catalog. The previous snapshot is unchanged.");let r=[];for(let t of e.data)if(!(t?.type&&t.type!=="text")){if(!Array.isArray(t?.peers)||!t.peers.length)throw Error("Incomplete peer information. The previous snapshot is unchanged.");for(let o of t.peers){if(o?.unitBillingModels||(o?.type??t.type)!=="text")continue;if(![o?.peerId,o?.serviceId].every(d=>typeof d=="string"&&d.length>0&&!/[\s@\x00-\x1f]/.test(d)))throw Error("Invalid routing ID. The previous snapshot is unchanged.");let s=d=>Number.isFinite(d)&&d>=0?d:null,c=o.effectiveReputationScore;r.push({seen:s(o.health?.checkedAt),latency:s(o.performance?.firstTokenMsP50),speed:s(o.performance?.tokensPerSecondP50),name:String(o.displayName||o.provider||o.peerId),id:String(o.peerId),model:String(t.id||o.serviceId),route:o.peerId+"@"+o.serviceId,health:typeof o.health?.status=="string"&&o.health.status||"unknown",score:Number.isFinite(c)&&c>=0&&c<=100?c:null,input:s(o.inputUsdPerMillion),output:s(o.outputUsdPerMillion),cache:s(o.cachedInputUsdPerMillion)})}}if(!r.length)throw Error("No comparable text offers. The previous snapshot is unchanged.");return r}function U(e,r,t,o=!1){return e.health==="failing"?"Failing":o&&e.health!=="healthy"?"Unconfirmed":e.score===null?"Unscored":e.score<r?"Low trust":e.input===null||e.output===null?"No price":e.input>t?"Over cap":"Matches filters"}function j(e,r){if(!!e[0]?.market!=!!r[0]?.market)throw Error("Use two buyer snapshots or two Antscan snapshots. Their scores and IDs differ.");if(e[0]?.capped||r[0]?.capped)throw Error("Capped public results. Comparison disabled.");let t=d=>{let a=new Map(d.map(i=>[i.route,i]));if(a.size!==d.length)throw Error("Duplicate routing ID. Comparison would be ambiguous.");return a},o=t(e),s=t(r),c=[];for(let d of new Set([...o.keys(),...s.keys()])){let a=o.get(d),i=s.get(d),l=a&&i?["input","cache","output","health","score","model","name"].filter(u=>a[u]!==i[u]):[],f=a?i?l.some(u=>["input","cache","output"].includes(u))?"Repriced":l.length?"Updated":null:"Removed":"Added";f&&c.push({route:d,status:f,fields:l,before:a,after:i})}return c}function q(e,r){return e[0]?.market?{observedAt:r,totals:{activeOfferings:e[0].capped?e.length+1:e.length},offerings:e.map(t=>({peerId:t.id,service:t.model,provider:t.provider,sellerName:t.name,protocols:t.protocols,sellerOnChainReputationScore:t.score,inputUsdPerMillion:t.input,cachedInputUsdPerMillion:t.cache,outputUsdPerMillion:t.output,lastSeenAtMs:t.seen}))}:{observedAt:r,data:e.map(t=>({type:"text",id:t.model,peers:[{peerId:t.id,serviceId:t.route.split("@")[1],displayName:t.name,health:{status:t.health,checkedAt:t.seen},performance:{firstTokenMsP50:t.latency,tokensPerSecondP50:t.speed},effectiveReputationScore:t.score,inputUsdPerMillion:t.input,outputUsdPerMillion:t.output,cachedInputUsdPerMillion:t.cache}]}))}}var R={data:[{id:"atlas-32b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"atlas-32b",inputUsdPerMillion:.8,outputUsdPerMillion:2,cachedInputUsdPerMillion:null,effectiveReputationScore:81,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"atlas-32b",inputUsdPerMillion:.62,outputUsdPerMillion:2,cachedInputUsdPerMillion:.05,effectiveReputationScore:62,health:{status:"healthy"}}]},{id:"spruce-mini",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"spruce-mini",inputUsdPerMillion:.14,outputUsdPerMillion:.5,cachedInputUsdPerMillion:null,effectiveReputationScore:76,health:{status:"unknown"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"spruce-mini",inputUsdPerMillion:.1,outputUsdPerMillion:.5,cachedInputUsdPerMillion:.05,effectiveReputationScore:42,health:{status:"healthy"}}]},{id:"vale-70b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"vale-70b",inputUsdPerMillion:1.25,outputUsdPerMillion:4,cachedInputUsdPerMillion:null,effectiveReputationScore:null,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"vale-70b",inputUsdPerMillion:1.05,outputUsdPerMillion:4,cachedInputUsdPerMillion:.05,effectiveReputationScore:58,health:{status:"failing"}}]}]};var $={data:[{id:"atlas-32b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"atlas-32b",inputUsdPerMillion:.6,outputUsdPerMillion:2,cachedInputUsdPerMillion:null,effectiveReputationScore:81,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"atlas-32b",inputUsdPerMillion:.62,outputUsdPerMillion:2,cachedInputUsdPerMillion:.02,effectiveReputationScore:62,health:{status:"healthy"}}]},{id:"spruce-mini",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"spruce-mini",inputUsdPerMillion:.14,outputUsdPerMillion:.5,cachedInputUsdPerMillion:null,effectiveReputationScore:77,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"spruce-mini",inputUsdPerMillion:.1,outputUsdPerMillion:.5,cachedInputUsdPerMillion:.05,effectiveReputationScore:42,health:{status:"healthy"}}]},{id:"vale-70b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"vale-70b",inputUsdPerMillion:1.25,outputUsdPerMillion:4,cachedInputUsdPerMillion:null,effectiveReputationScore:null,health:{status:"healthy"}}]},{id:"vale-v2",type:"text",peers:[{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"vale-v2",inputUsdPerMillion:1.05,outputUsdPerMillion:4,cachedInputUsdPerMillion:.05,effectiveReputationScore:58,health:{status:"healthy"}}]}]};var m=null,w,M=[],F="",k=0,I=new Map;function N(e){let{dot:r,row:t}=I.get(e);document.querySelectorAll(".highlight").forEach(o=>o.classList.remove("highlight")),r?.classList.add("highlight"),t.classList.add("highlight"),n("inspect").textContent=e.model+" \xB7 "+e.name+" \xB7 score "+(e.score??"\u2014")+" \xB7 input "+(e.input??"\u2014")+" \xB7 "+e.health}var g=[],h=0;function G(e,r,t){let o=n("plot"),s=e.filter(i=>i.score!==null&&i.input!==null),c=s.reduce((i,l)=>Math.max(i,l.input),0)||1,d=document.createDocumentFragment();function a(i,l,f){let u=document.createElement(i);return u.style.left=l,u.style.bottom=f,d.append(u),u}for(let i of[0,50,100])a("span","-18px",i+"%").textContent=i;for(let i of[0,.5,1])a("span",i*100+"%","-14px").textContent="$"+Number((c*i).toPrecision(3));for(let i of s){let l=a("button",i.input/c*100+"%",i.score+"%");l.className=U(i,r,t,n("healthy").checked)==="Matches filters"?"pass":"",l.title=i.model+" \xB7 "+i.name+" \xB7 Score "+i.score+" \xB7 $"+i.input+"/M",l.setAttribute("aria-label",l.title),I.set(i,{dot:l}),l.onfocus=l.onpointerenter=()=>N(i),l.onclick=()=>{N(i),I.get(i).row.focus()}}o.replaceChildren(d),n("missing").textContent=e.length!==s.length?e.length-s.length+" missing price or score":""}function x(){I.clear(),n("inspect").textContent="Focus a point or row to inspect an offer.",n("ledger").replaceChildren(),n("diff").hidden=!m,n("changed").disabled=!m,n("saveDiff").disabled=!m,n("clearBase").disabled=!m;try{M=m?j(m,g):[]}catch(a){M=[],n("summary").textContent=a.message,n("saveDiff").disabled=!0,n("changed").checked=!1,n("changed").disabled=!0}let e=a=>[a.id,a.model,a.name,a.route].join(" ").toLowerCase().includes(n("q").value.toLowerCase()),r=new Map(M.map(a=>[a.route,a.status]));if(m&&!n("saveDiff").disabled){let a=M.filter(i=>e(i.after||i.before)||i.before&&e(i.before));n("summary").textContent="From "+F+" \xB7 "+["Added","Removed","Repriced","Updated"].map(i=>a.filter(l=>l.status===i).length+" "+i.toLowerCase()).join(" \xB7 ");for(let i of a.slice(0,1e3)){let l=i.after||i.before,f=document.createElement("div"),u=i.fields.map(v=>v+" "+(i.before[v]??"\u2014")+" \u2192 "+(i.after[v]??"\u2014")).join(" \xB7 ");f.textContent=i.status+" \xB7 "+l.name+" \xB7 "+i.route+(u?" \xB7 "+u:""),n("ledger").append(f)}a.length>1e3&&n("ledger").append("Showing 1,000 changes. Export JSON for all.")}n("rows").replaceChildren(),n("metrics").replaceChildren(),n("plot").replaceChildren(),n("missing").textContent="",n("cheapest").textContent="";try{let a=["inTokens","cached","outTokens"].map(i=>n(i).valueAsNumber);for(let i of g)i.cost=D(i,...a)}catch(a){p(a.message);return}let t=n("trust").valueAsNumber,o=n("max").value===""?1/0:n("max").valueAsNumber;if(!(t>=0&&t<=100&&o>=0)){p("Enter a minimum from 0 to 100 and a nonnegative cap.");return}p("");let s=g.filter(a=>e(a)&&(!n("changed").checked||r.has(a.route))),c=s.filter(a=>U(a,t,o,n("healthy").checked)==="Matches filters");for(let[a,i]of[[new Set(s.map(l=>l.model)).size,"Models"],[new Set(s.map(l=>l.id)).size,"Sellers"],[s.length,"Offers"],[c.length,"Matching"]]){let l=document.createElement("div");l.innerHTML='<div class="big">'+a+"</div><small>"+i+"</small>",n("metrics").append(l)}n("only").checked&&(s=c);let d=s.filter(a=>a.cost!==null);d.length?n("cheapest").textContent="Lowest shown estimate \xB7 $"+d.reduce((a,i)=>Math.min(a,i.cost),1/0).toFixed(6)+" \xB7 "+d.length+" priced":n("cheapest").textContent="No complete price for these counts",s.sort((a,i)=>n("sort").value==="cost"?(a.cost??1/0)-(i.cost??1/0):n("sort").value==="model"?a.model.localeCompare(i.model):n("sort").value==="score"?(i.score??-1)-(a.score??-1):(a.input??1/0)-(i.input??1/0)),G(s.slice(0,1e3),t,o);for(let a of s.slice(0,1e3)){let i=n("rows").insertRow(),l=i.insertCell(),f=document.createElement("b"),u=document.createElement("small");f.textContent=a.model,u.textContent=a.name+" \xB7 "+a.id.slice(0,8),u.title=a.id,l.append(f,u);let v=document.createElement("small");v.textContent=[a.provider,a.seen&&Number.isFinite(+new Date(a.seen))?(a.market?"Seen ":"Checked ")+new Date(a.seen).toISOString().slice(0,16)+" UTC":null,a.latency!=null?"First token "+a.latency+" ms":null,a.speed!=null?a.speed+" tok/s":null].filter(Boolean).join(" \xB7 "),v.textContent&&l.append(v);let P=document.createElement("button");if(P.textContent="Filter seller",P.className="seller",P.onclick=()=>{n("q").value=a.id,x()},l.append(P),r.has(a.route)){let y=document.createElement("small");y.className="pass",y.textContent=r.get(a.route),l.append(y)}i.tabIndex=0,I.set(a,{...I.get(a),row:i}),i.onpointerenter=()=>N(a),i.addEventListener("focusin",()=>N(a));for(let y of[a.score?.toFixed(2),a.cost?.toFixed(6),a.input,a.cache,a.output,a.health,U(a,t,o,n("healthy").checked)]){let L=i.insertCell();L.textContent=y??"\u2014",y==="Matches filters"&&(L.className="pass")}let b=document.createElement("button");if(b.className="soft",b.textContent="Copy",a.market){b.textContent="Seller link",b.title="Share public peer filter",b.setAttribute("aria-label","Copy public seller link for "+a.name),b.onclick=()=>E("https://cmadd21mm.github.io/antscope/#seller="+encodeURIComponent(a.id)),i.insertCell().append(b);continue}b.title=a.route,b.setAttribute("aria-label","Copy route "+a.route),b.onclick=()=>E(a.route),i.insertCell().append(b)}s.length||p("No matching text offers."),s.length>1e3&&p("First 1,000 matches shown. Narrow the filter to see more.")}function C(e,r){g=S(e);let t=!!g[0].market;n("axis").textContent=n("scoreHead").textContent=t?"On-chain score":"Buyer trust",n("routeHead").textContent=t?"Seller":"Routing ID",n("healthy").disabled=t,t&&(n("healthy").checked=!1);let o=e.collector?.lastPollCompletedAt??e.observedAt;n("provenance").textContent=t?"Antscan \xB7 cached "+(o||"time unknown")+" \xB7 On-chain scores and advertised prices only. Buyer trust and health unavailable. Verify before routing."+(g[0].capped?" Incomplete catalog. Comparisons disabled.":""):"Buyer catalog \xB7 Effective reputation per model. Missing health and timing stay unknown.",t&&(e={...e,observedAt:o}),w=typeof e.observedAt=="string"&&Number.isFinite(Date.parse(e.observedAt))?new Date(e.observedAt).toISOString():new Date().toISOString(),n("source").textContent=r,x()}n("demo").onclick=()=>{h++,C(R,"Sample data")};n("open").onclick=()=>n("file").click();O(async e=>{let r=++h,t;try{t=JSON.parse(await e.text())}catch{r===h&&p("Invalid JSON. The previous catalog is still shown.");return}r===h&&C(t,"Imported \xB7 "+e.name)});n("refresh").onclick=async()=>{let e=++h;p("Contacting local buyer\u2026");try{let r=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!r.ok)throw Error();let t=await r.json();e===h&&C(t,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{e===h&&p("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let e of["inTokens","cached","outTokens","q","sort","only","healthy","max","trust"])n(e).oninput=x;function A(e,r){k++,m=e,F=r,n("changed").checked=!1,x()}n("pin").onclick=()=>A(g,n("source").textContent+" \xB7 "+w);n("clearBase").onclick=()=>A(null,"");n("changed").oninput=x;n("pair").onclick=()=>{h++,n("q").value="",A(S(R),"Earlier sample"),C($,"Later sample")};n("baseOpen").onclick=()=>n("baseFile").click();n("baseFile").onchange=async e=>{let r=++k,t=e.target.files[0];if(e.target.value="",!!t)try{if(t.size>25*1024**2)throw Error();let o=JSON.parse(await t.text());r===k&&A(S(o),t.name)}catch{r===k&&p("Choose a valid baseline catalog under 25 MB.")}};function z(e,r){let t=document.createElement("a");t.href=URL.createObjectURL(new Blob([JSON.stringify(e,null,2)],{type:"application/json"})),t.download="antscope-"+r+"-"+w.replaceAll(":","-")+".json",t.click(),setTimeout(()=>URL.revokeObjectURL(t.href),3e4)}n("saveCurrent").onclick=()=>z(q(g,w),"catalog");n("saveDiff").onclick=()=>z({baseline:F,observed:w,changes:M},"changes");n("public").onclick=async()=>{let e=++h;p("Requesting the cached public market\u2026");try{let r=await fetch("https://antscan.co/api/marketplace?limit=5000",{signal:AbortSignal.timeout(25e3),credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});if(!r.ok)throw Error("Antscan returned "+r.status);let t=await r.json();e===h&&C(t,"Public Antscan")}catch(r){e===h&&p(r.message+" \xB7 Previous catalog retained.")}};function J(){try{let e=B(n("stars").value.split(",").map(r=>Number(r.trim())),n("years").valueAsNumber);n("evidence").textContent="Stars "+e.stars.toFixed(2)+" + breadth "+e.breadth.toFixed(2)+" + age "+e.age.toFixed(2)+" = "+(e.stars+e.breadth+e.age).toFixed(2)+" / 70"}catch(e){n("evidence").textContent=e.message}}n("stars").oninput=n("years").oninput=J;J();n("demo").click();var T=new URLSearchParams(location.hash.slice(1)).get("seller");T&&/^[a-f0-9]{40}$/i.test(T)&&(n("q").value=T,x(),p("Choose Read public market to load this seller from Antscan."));
 
     </script>
   </body>
