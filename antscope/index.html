@@ -217,7 +217,7 @@ figcaption {
   color: var(--sub);
   transform: translate(-50%, 50%);
 }
-#plot i {
+#plot button {
   position: absolute;
   transform: translate(-50%, 50%);
   height: 10px;
@@ -227,7 +227,7 @@ figcaption {
   box-shadow: 0 0 0 5px #ffad7226;
   color: #ffac70;
 }
-#plot i.pass {
+#plot button.pass {
   color: var(--focus);
   box-shadow:
     0 0 0 5px #3bf7db25,
@@ -369,6 +369,53 @@ code {
   }
 }
 
+#plot button {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+}
+#plot button:before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+#plot .highlight {
+  outline: 2px solid white;
+  outline-offset: 5px;
+  z-index: 2;
+}
+tr.highlight {
+  background: #164250;
+}
+.history {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+#diff {
+  padding: 14px;
+  border: 1px solid #315560;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+#ledger {
+  max-height: 180px;
+  overflow: auto;
+  font: 12px/1.8 var(--mono);
+  margin: 12px 0;
+}
+#summary {
+  color: var(--focus);
+  font-size: 14px;
+}
+#inspect {
+  display: block;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+
     .toolnav{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px;font:13px system-ui;color:var(--sub)}.toolnav a{text-decoration:none}.toolnav a:hover{text-decoration:underline}.toolnav a:first-child{margin-right:auto}</style>
   </head>
   <body>
@@ -413,15 +460,38 @@ code {
           </figcaption>
           <div
             id="plot"
-            role="img"
+            role="group"
             aria-label="Offer prices against trust scores. Exact values in the table."
           ></div>
           <div class="key">
-            <span>Pass</span><span>Filtered out</span><span id="missing"></span>
+            <span>Matches filters</span><span>Filtered out</span
+            ><span id="missing"></span>
           </div>
+          <small id="inspect" aria-live="polite"></small>
         </figure>
       </div>
       <section>
+        <div class="history">
+          <button id="pin">Pin current as baseline</button
+          ><button class="soft" id="baseOpen">Open baseline</button>
+          <input hidden type="file" id="baseFile" accept=".json" />
+          <button class="soft" id="saveCurrent">Save snapshot</button>
+          <button class="soft" id="pair">Compare samples</button>
+        </div>
+        <div id="diff" hidden>
+          <strong id="summary" role="status"></strong>
+          <div id="ledger" tabindex="0"></div>
+          <div class="history">
+            <label
+              ><input type="checkbox" id="changed" /> Changed offers only</label
+            ><button id="saveDiff" class="soft">Save all changes</button
+            ><button class="soft" id="clearBase">Clear baseline</button>
+          </div>
+          <small
+            >Search narrows this list. Health and price filters apply to current
+            offers below. Prices in USD per million tokens.</small
+          >
+        </div>
         <div class="row">
           <label class="query"
             >Filter catalog<input
@@ -456,7 +526,7 @@ code {
             ><input type="checkbox" id="healthy" />Require healthy status</label
           >
           <label class="only"
-            ><input type="checkbox" id="only" />Show passing only</label
+            ><input type="checkbox" id="only" />Show matches only</label
           >
         </div>
         <small class="scroll-hint"
@@ -485,9 +555,9 @@ code {
           </table>
         </div>
         <p class="hint">
-          Failing offers are always excluded from passes. Require healthy status
-          to exclude missing or other states. Health is self-reported. A passing
-          offer can still be unavailable or excluded by your router.
+          Failing offers are always excluded from matches. Require healthy
+          status to exclude missing or other states. Health is self-reported. A
+          matching offer can still be unavailable or excluded by your router.
         </p>
         <details>
           <summary>How to import a buyer snapshot</summary>
@@ -504,7 +574,7 @@ code {
         </footer>
     </main>
     <script type="module">
-      var i=e=>document.getElementById(e),u=e=>i("notice").textContent=e;async function g(e){try{await navigator.clipboard.writeText(e),u("Copied to clipboard.")}catch{u("Clipboard unavailable. Select the output or download it instead.")}}function v(e){async function r(t){if(t){u("");try{if(t.size>25*1024**2)throw Error("Choose a file under 25 MB.");await e(t)}catch(o){u(o.message)}}}i("file").onchange=t=>{r(t.target.files[0]),t.target.value=""},document.ondragover=t=>{t.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=t=>{t.preventDefault(),document.body.classList.remove("drop"),r(t.dataTransfer.files[0])}}function x(e){if(!Array.isArray(e?.data))throw Error("Expected a /v1/models catalog with a data array.");let r=[];for(let t of e.data)if(Array.isArray(t?.peers))for(let o of t.peers){if((o?.type??t.type)!=="text"||![o?.peerId,o?.serviceId].every(s=>typeof s=="string"&&s.length>0&&!/[\s@\x00-\x1f]/.test(s))||o.unitBillingModels)continue;let n=s=>Number.isFinite(s)&&s>=0?s:null,l=o.effectiveReputationScore;r.push({name:String(o.displayName||o.provider||o.peerId),id:String(o.peerId),model:String(t.id||o.serviceId),route:o.peerId+"@"+o.serviceId,health:o.health?.status||"unknown",score:Number.isFinite(l)&&l>=0&&l<=100?l:null,input:n(o.inputUsdPerMillion),output:n(o.outputUsdPerMillion),cache:n(o.cachedInputUsdPerMillion)})}return r}function h(e,r,t,o=!1){return e.health==="failing"?"Failing":o&&e.health!=="healthy"?"Unconfirmed":e.score===null?"Unscored":e.score<r?"Low trust":e.input===null||e.output===null?"No price":e.input>t?"Over cap":"Pass"}var b=[],p=0;function C(e,r,t){let o=i("plot"),n=e.filter(a=>a.score!==null&&a.input!==null),l=n.reduce((a,c)=>Math.max(a,c.input),0)||1,s=document.createDocumentFragment();function m(a,c,f){let d=document.createElement(a);return d.style.left=c,d.style.bottom=f,s.append(d),d}for(let a of[0,50,100])m("span","-18px",a+"%").textContent=a;for(let a of[0,.5,1])m("span",a*100+"%","-14px").textContent="$"+Number((l*a).toPrecision(3));for(let a of n){let c=m("i",a.input/l*100+"%",a.score+"%");c.className=h(a,r,t,i("healthy").checked)==="Pass"?"pass":"",c.title=a.model+" \xB7 "+a.name+" \xB7 Trust "+a.score+" \xB7 $"+a.input+"/M"}o.replaceChildren(s),i("missing").textContent=e.length!==n.length?e.length-n.length+" missing price or trust":""}function w(){i("rows").replaceChildren(),i("metrics").replaceChildren(),i("plot").replaceChildren(),i("missing").textContent="";let e=i("trust").valueAsNumber,r=i("max").value===""?1/0:i("max").valueAsNumber;if(!(e>=0&&e<=100&&r>=0)){u("Enter a minimum from 0 to 100 and a nonnegative cap.");return}u("");let t=b.filter(n=>[n.id,n.model,n.name,n.route].join(" ").toLowerCase().includes(i("q").value.toLowerCase())),o=t.filter(n=>h(n,e,r,i("healthy").checked)==="Pass");for(let[n,l]of[[new Set(t.map(s=>s.model)).size,"Models"],[new Set(t.map(s=>s.id)).size,"Sellers"],[t.length,"Offers"],[o.length,"Passing"]]){let s=document.createElement("div");s.innerHTML='<div class="big">'+n+"</div><small>"+l+"</small>",i("metrics").append(s)}i("only").checked&&(t=o),t.sort((n,l)=>i("sort").value==="model"?n.model.localeCompare(l.model):i("sort").value==="score"?(l.score??-1)-(n.score??-1):(n.input??1/0)-(l.input??1/0)),C(t.slice(0,1e3),e,r);for(let n of t.slice(0,1e3)){let l=i("rows").insertRow(),s=l.insertCell(),m=document.createElement("b"),a=document.createElement("small");m.textContent=n.model,a.textContent=n.name+" \xB7 "+n.id.slice(0,8),a.title=n.id,s.append(m,a);for(let f of[n.score?.toFixed(2),n.input,n.cache,n.output,n.health,h(n,e,r,i("healthy").checked)]){let d=l.insertCell();d.textContent=f??"\u2014",f==="Pass"&&(d.className="pass")}let c=document.createElement("button");c.className="soft",c.textContent="Copy",c.title=n.route,c.setAttribute("aria-label","Copy route "+n.route),c.onclick=()=>g(n.route),l.insertCell().append(c)}t.length||u("No matching text offers."),t.length>1e3&&u("First 1,000 matches shown. Narrow the filter to see more.")}function y(e,r){b=x(e),i("source").textContent=r,w()}i("demo").onclick=()=>{p++,y({data:["atlas-32b","spruce-mini","vale-70b"].map((e,r)=>({id:e,type:"text",peers:["Seabird","Tern"].map((t,o)=>({displayName:t,peerId:(o?"b":"a").repeat(40),serviceId:e,inputUsdPerMillion:[.8,.14,1.25,.62,.1,1.05][r+o*3],outputUsdPerMillion:[2,.5,4][r],cachedInputUsdPerMillion:o?.05:null,effectiveReputationScore:[[81,62],[76,42],[null,58]][r][o],health:{status:o&&r===2?"failing":r===1&&!o?"unknown":"healthy"}}))}))},"Sample data")};i("open").onclick=()=>i("file").click();v(async e=>{let r=++p,t;try{t=JSON.parse(await e.text())}catch{r===p&&u("Invalid JSON. The previous catalog is still shown.");return}r===p&&y(t,"Imported \xB7 "+e.name)});i("refresh").onclick=async()=>{let e=++p;u("Contacting local buyer\u2026");try{let r=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!r.ok)throw Error();let t=await r.json();e===p&&y(t,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{e===p&&u("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let e of["q","sort","only","healthy","max","trust"])i(e).oninput=w;i("demo").click();
+      var n=t=>document.getElementById(t),u=t=>n("notice").textContent=t;async function E(t){try{await navigator.clipboard.writeText(t),u("Copied to clipboard.")}catch{u("Clipboard unavailable. Select the output or download it instead.")}}function L(t){async function l(a){if(a){u("");try{if(a.size>25*1024**2)throw Error("Choose a file under 25 MB.");await t(a)}catch(r){u(r.message)}}}n("file").onchange=a=>{l(a.target.files[0]),a.target.value=""},document.ondragover=a=>{a.preventDefault(),document.body.classList.add("drop")},document.ondragleave=()=>document.body.classList.remove("drop"),document.ondrop=a=>{a.preventDefault(),document.body.classList.remove("drop"),l(a.dataTransfer.files[0])}}function M(t){if(!Array.isArray(t?.data))throw Error("Expected a /v1/models catalog with a data array.");let l=[];for(let a of t.data)if(Array.isArray(a?.peers))for(let r of a.peers){if((r?.type??a.type)!=="text"||![r?.peerId,r?.serviceId].every(e=>typeof e=="string"&&e.length>0&&!/[\s@\x00-\x1f]/.test(e))||r.unitBillingModels)continue;let s=e=>Number.isFinite(e)&&e>=0?e:null,d=r.effectiveReputationScore;l.push({name:String(r.displayName||r.provider||r.peerId),id:String(r.peerId),model:String(a.id||r.serviceId),route:r.peerId+"@"+r.serviceId,health:typeof r.health?.status=="string"&&r.health.status||"unknown",score:Number.isFinite(d)&&d>=0&&d<=100?d:null,input:s(r.inputUsdPerMillion),output:s(r.outputUsdPerMillion),cache:s(r.cachedInputUsdPerMillion)})}return l}function x(t,l,a,r=!1){return t.health==="failing"?"Failing":r&&t.health!=="healthy"?"Unconfirmed":t.score===null?"Unscored":t.score<l?"Low trust":t.input===null||t.output===null?"No price":t.input>a?"Over cap":"Matches filters"}function A(t,l){let a=e=>{let o=new Map(e.map(i=>[i.route,i]));if(o.size!==e.length)throw Error("Duplicate routing ID. Comparison would be ambiguous.");return o},r=a(t),s=a(l),d=[];for(let e of new Set([...r.keys(),...s.keys()])){let o=r.get(e),i=s.get(e),c=o&&i?["input","cache","output","health","score","model","name"].filter(b=>o[b]!==i[b]):[],p=o?i?c.some(b=>["input","cache","output"].includes(b))?"Repriced":c.length?"Updated":null:"Removed":"Added";p&&d.push({route:e,status:p,fields:c,before:o,after:i})}return d}function D(t,l){return{observedAt:l,data:t.map(a=>({type:"text",id:a.model,peers:[{peerId:a.id,serviceId:a.route.split("@")[1],displayName:a.name,health:{status:a.health},effectiveReputationScore:a.score,inputUsdPerMillion:a.input,outputUsdPerMillion:a.output,cachedInputUsdPerMillion:a.cache}]}))}}var N={data:[{id:"atlas-32b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"atlas-32b",inputUsdPerMillion:.8,outputUsdPerMillion:2,cachedInputUsdPerMillion:null,effectiveReputationScore:81,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"atlas-32b",inputUsdPerMillion:.62,outputUsdPerMillion:2,cachedInputUsdPerMillion:.05,effectiveReputationScore:62,health:{status:"healthy"}}]},{id:"spruce-mini",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"spruce-mini",inputUsdPerMillion:.14,outputUsdPerMillion:.5,cachedInputUsdPerMillion:null,effectiveReputationScore:76,health:{status:"unknown"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"spruce-mini",inputUsdPerMillion:.1,outputUsdPerMillion:.5,cachedInputUsdPerMillion:.05,effectiveReputationScore:42,health:{status:"healthy"}}]},{id:"vale-70b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"vale-70b",inputUsdPerMillion:1.25,outputUsdPerMillion:4,cachedInputUsdPerMillion:null,effectiveReputationScore:null,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"vale-70b",inputUsdPerMillion:1.05,outputUsdPerMillion:4,cachedInputUsdPerMillion:.05,effectiveReputationScore:58,health:{status:"failing"}}]}]};var T={data:[{id:"atlas-32b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"atlas-32b",inputUsdPerMillion:.6,outputUsdPerMillion:2,cachedInputUsdPerMillion:null,effectiveReputationScore:81,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"atlas-32b",inputUsdPerMillion:.62,outputUsdPerMillion:2,cachedInputUsdPerMillion:.02,effectiveReputationScore:62,health:{status:"healthy"}}]},{id:"spruce-mini",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"spruce-mini",inputUsdPerMillion:.14,outputUsdPerMillion:.5,cachedInputUsdPerMillion:null,effectiveReputationScore:77,health:{status:"healthy"}},{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"spruce-mini",inputUsdPerMillion:.1,outputUsdPerMillion:.5,cachedInputUsdPerMillion:.05,effectiveReputationScore:42,health:{status:"healthy"}}]},{id:"vale-70b",type:"text",peers:[{displayName:"Seabird",peerId:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",serviceId:"vale-70b",inputUsdPerMillion:1.25,outputUsdPerMillion:4,cachedInputUsdPerMillion:null,effectiveReputationScore:null,health:{status:"healthy"}}]},{id:"vale-v2",type:"text",peers:[{displayName:"Tern",peerId:"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",serviceId:"vale-v2",inputUsdPerMillion:1.05,outputUsdPerMillion:4,cachedInputUsdPerMillion:.05,effectiveReputationScore:58,health:{status:"healthy"}}]}]};var h=null,I,v=[],k="",U=0,g=new Map;function w(t){let{dot:l,row:a}=g.get(t);document.querySelectorAll(".highlight").forEach(r=>r.classList.remove("highlight")),l?.classList.add("highlight"),a.classList.add("highlight"),n("inspect").textContent=t.model+" \xB7 "+t.name+" \xB7 trust "+(t.score??"\u2014")+" \xB7 input "+(t.input??"\u2014")+" \xB7 "+t.health}var y=[],f=0;function B(t,l,a){let r=n("plot"),s=t.filter(i=>i.score!==null&&i.input!==null),d=s.reduce((i,c)=>Math.max(i,c.input),0)||1,e=document.createDocumentFragment();function o(i,c,p){let b=document.createElement(i);return b.style.left=c,b.style.bottom=p,e.append(b),b}for(let i of[0,50,100])o("span","-18px",i+"%").textContent=i;for(let i of[0,.5,1])o("span",i*100+"%","-14px").textContent="$"+Number((d*i).toPrecision(3));for(let i of s){let c=o("button",i.input/d*100+"%",i.score+"%");c.className=x(i,l,a,n("healthy").checked)==="Matches filters"?"pass":"",c.title=i.model+" \xB7 "+i.name+" \xB7 Trust "+i.score+" \xB7 $"+i.input+"/M",c.setAttribute("aria-label",c.title),g.set(i,{dot:c}),c.onfocus=c.onpointerenter=()=>w(i),c.onclick=()=>{w(i),g.get(i).row.focus()}}r.replaceChildren(e),n("missing").textContent=t.length!==s.length?t.length-s.length+" missing price or trust":""}function P(){g.clear(),n("inspect").textContent="Focus a point or row to inspect an offer.",n("ledger").replaceChildren(),n("diff").hidden=!h,n("changed").disabled=!h,n("saveDiff").disabled=!h,n("clearBase").disabled=!h;try{v=h?A(h,y):[]}catch(e){v=[],n("summary").textContent=e.message,n("saveDiff").disabled=!0,n("changed").checked=!1,n("changed").disabled=!0}let t=e=>[e.id,e.model,e.name,e.route].join(" ").toLowerCase().includes(n("q").value.toLowerCase()),l=new Map(v.map(e=>[e.route,e.status]));if(h&&!n("saveDiff").disabled){let e=v.filter(o=>t(o.after||o.before)||o.before&&t(o.before));n("summary").textContent="From "+k+" \xB7 "+["Added","Removed","Repriced","Updated"].map(o=>e.filter(i=>i.status===o).length+" "+o.toLowerCase()).join(" \xB7 ");for(let o of e.slice(0,1e3)){let i=o.after||o.before,c=document.createElement("div"),p=o.fields.map(b=>b+" "+(o.before[b]??"\u2014")+" \u2192 "+(o.after[b]??"\u2014")).join(" \xB7 ");c.textContent=o.status+" \xB7 "+i.name+" \xB7 "+o.route+(p?" \xB7 "+p:""),n("ledger").append(c)}e.length>1e3&&n("ledger").append("Showing 1,000 changes. Export JSON for all.")}n("rows").replaceChildren(),n("metrics").replaceChildren(),n("plot").replaceChildren(),n("missing").textContent="";let a=n("trust").valueAsNumber,r=n("max").value===""?1/0:n("max").valueAsNumber;if(!(a>=0&&a<=100&&r>=0)){u("Enter a minimum from 0 to 100 and a nonnegative cap.");return}u("");let s=y.filter(e=>t(e)&&(!n("changed").checked||l.has(e.route))),d=s.filter(e=>x(e,a,r,n("healthy").checked)==="Matches filters");for(let[e,o]of[[new Set(s.map(i=>i.model)).size,"Models"],[new Set(s.map(i=>i.id)).size,"Sellers"],[s.length,"Offers"],[d.length,"Matching"]]){let i=document.createElement("div");i.innerHTML='<div class="big">'+e+"</div><small>"+o+"</small>",n("metrics").append(i)}n("only").checked&&(s=d),s.sort((e,o)=>n("sort").value==="model"?e.model.localeCompare(o.model):n("sort").value==="score"?(o.score??-1)-(e.score??-1):(e.input??1/0)-(o.input??1/0)),B(s.slice(0,1e3),a,r);for(let e of s.slice(0,1e3)){let o=n("rows").insertRow(),i=o.insertCell(),c=document.createElement("b"),p=document.createElement("small");if(c.textContent=e.model,p.textContent=e.name+" \xB7 "+e.id.slice(0,8),p.title=e.id,i.append(c,p),l.has(e.route)){let m=document.createElement("small");m.className="pass",m.textContent=l.get(e.route),i.append(m)}o.tabIndex=0,g.set(e,{...g.get(e),row:o}),o.onpointerenter=()=>w(e),o.addEventListener("focusin",()=>w(e));for(let m of[e.score?.toFixed(2),e.input,e.cache,e.output,e.health,x(e,a,r,n("healthy").checked)]){let R=o.insertCell();R.textContent=m??"\u2014",m==="Matches filters"&&(R.className="pass")}let b=document.createElement("button");b.className="soft",b.textContent="Copy",b.title=e.route,b.setAttribute("aria-label","Copy route "+e.route),b.onclick=()=>E(e.route),o.insertCell().append(b)}s.length||u("No matching text offers."),s.length>1e3&&u("First 1,000 matches shown. Narrow the filter to see more.")}function S(t,l){y=M(t),I=typeof t.observedAt=="string"&&Number.isFinite(Date.parse(t.observedAt))?new Date(t.observedAt).toISOString():new Date().toISOString(),n("source").textContent=l,P()}n("demo").onclick=()=>{f++,S(N,"Sample data")};n("open").onclick=()=>n("file").click();L(async t=>{let l=++f,a;try{a=JSON.parse(await t.text())}catch{l===f&&u("Invalid JSON. The previous catalog is still shown.");return}l===f&&S(a,"Imported \xB7 "+t.name)});n("refresh").onclick=async()=>{let t=++f;u("Contacting local buyer\u2026");try{let l=await fetch("http://127.0.0.1:8377/v1/models",{signal:AbortSignal.timeout(8e3),redirect:"error",credentials:"omit"});if(!l.ok)throw Error();let a=await l.json();t===f&&S(a,"Buyer \xB7 "+new Date().toLocaleTimeString())}catch{t===f&&u("Could not read buyer. Import a snapshot using the instructions below the table. Previous data retained.")}};for(let t of["q","sort","only","healthy","max","trust"])n(t).oninput=P;function C(t,l){U++,h=t,k=l,n("changed").checked=!1,P()}n("pin").onclick=()=>C(y,n("source").textContent+" \xB7 "+I);n("clearBase").onclick=()=>C(null,"");n("changed").oninput=P;n("pair").onclick=()=>{f++,n("q").value="",C(M(N),"Earlier sample"),S(T,"Later sample")};n("baseOpen").onclick=()=>n("baseFile").click();n("baseFile").onchange=async t=>{let l=++U,a=t.target.files[0];if(t.target.value="",!!a)try{if(a.size>25*1024**2)throw Error();let r=JSON.parse(await a.text());l===U&&C(M(r),a.name)}catch{l===U&&u("Choose a valid baseline catalog under 25 MB.")}};function O(t,l){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(t,null,2)],{type:"application/json"})),a.download="antscope-"+l+"-"+I.replaceAll(":","-")+".json",a.click(),setTimeout(()=>URL.revokeObjectURL(a.href),3e4)}n("saveCurrent").onclick=()=>O(D(y,I),"catalog");n("saveDiff").onclick=()=>O({baseline:k,observed:I,changes:v},"changes");n("demo").click();
 
     </script>
   </body>
